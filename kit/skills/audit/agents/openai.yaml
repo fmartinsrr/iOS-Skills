@@ -1,5 +1,5 @@
 interface:
-  display_name: "Self Improve"
+  display_name: "Audit"
   short_description: "Audit the project and suggest improvements"
 policy:
   allow_implicit_invocation: false

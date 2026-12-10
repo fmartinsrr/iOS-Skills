@@ -1,11 +1,11 @@
 ---
-name: self-improve
+name: audit
 description: Audit this Apple-platform project and write a prioritized report of findings and suggested development sessions. Read-only.
 disable-model-invocation: true
 argument-hint: "[area or path to focus on]"
 ---
 
-# /self-improve
+# /audit
 
 Act as a senior Apple-platform engineer reviewing a project you'll have to maintain. The goal is the most valuable findings, not the longest list, while protecting what already works.
 

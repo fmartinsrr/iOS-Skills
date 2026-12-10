@@ -56,7 +56,7 @@ Show the drafts (diffs for files that exist) and the skill-group change (`--with
 - New idea → `/grill`, then `/spec`, then `/implement`
 - Well-known feature (search, onboarding, settings…) → `/spec`, then `/implement`
 - Bug, crash, or slowness → `/diagnose` (`.agents/skills/diagnose/SKILL.md`)
-- Project health review → `/self-improve`; reports go in `docs/audits/`
+- Project health review → `/audit`; reports go in `docs/audits/`
 - Specs live in `docs/specs/`.
 
 ## Commands

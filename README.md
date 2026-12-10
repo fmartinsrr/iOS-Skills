@@ -21,7 +21,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 | An idea | `/grill` → `/spec` → `/implement` |
 | A well-known feature | `/spec` → `/implement` |
 | A bug, crash, or slowness | `/diagnose` |
-| A project health review | `/self-improve`: read-only audit in `docs/audits/` with rated findings and suggested sessions; pick one, then `/spec docs/audits/<file>.md#S1` → `/implement` |
+| A project health review | `/audit`: read-only audit in `docs/audits/` with rated findings and suggested sessions; pick one, then `/spec docs/audits/<file>.md#S1` → `/implement` |
 | Switching session or agent | `/handoff` |
 | After a session | `/retro` |
 
