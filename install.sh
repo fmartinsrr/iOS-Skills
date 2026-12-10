@@ -9,6 +9,7 @@ KIT="$ROOT/kit"
 CATALOG="$ROOT/xcode-skills.conf"
 MANIFEST_REL=".agents/apple-kit.json"
 LEGACY_MANIFEST=".claude/apple-kit.json" # v1 location
+LOCAL_REL=".agents/apple-kit.local.json" # per machine, never committed: where this kit lives
 STYLE="Concise" # built into Claude Code; ship kit/output-styles/<name>.md for a custom one
 MARK_BEGIN="# >>> apple-kit (managed by install.sh)"
 MARK_END="# <<< apple-kit"
@@ -329,7 +330,7 @@ cmd_install() {
     fi
 
     if [ -n "$git_dir" ]; then
-      local lines="/.claude/settings.local.json"
+      local lines="/.claude/settings.local.json"$'\n'"/$LOCAL_REL"
       if [ "$mode" = private ]; then
         for p in $new_paths; do lines="$lines"$'\n'"/$p"; done
         lines="$lines"$'\n'"/$MANIFEST_REL"
@@ -343,12 +344,13 @@ cmd_install() {
     fi
 
     jq -n --arg kit "$(kit_version)" --arg xcode "$XCODE_BUILD" --arg mode "$mode" --arg settings "$sfile" \
-      --arg with "$with" --arg without "$without" --arg paths "$new_paths" \
+      --arg with "$with" --arg without "$without" --arg paths "$new_paths" --arg groups "$SEL" \
       --argjson owned "$owned" --argjson mcp "$mcp" '
       def list: split("[ \n]"; null) | map(select(. != ""));
-      {kit: $kit, xcode: $xcode, mode: $mode, with: ($with | list), without: ($without | list),
+      {kit: $kit, xcode: $xcode, mode: $mode, groups: ($groups | list), with: ($with | list), without: ($without | list),
        paths: ($paths | list), settings: $settings, owned: $owned, mcp: $mcp}' >"$manifest"
     rm -f "$REPO/$LEGACY_MANIFEST"
+    jq -n --arg root "$ROOT" '{kitPath: $root, install: ($root + "/install.sh")}' >"$REPO/$LOCAL_REL"
   fi
   if [ "$mcp" = true ] || has_group xcode-mcp; then mcp_note=" + Xcode MCP in .mcp.json"; fi
 
@@ -384,7 +386,7 @@ cmd_uninstall() {
     jq_edit "$REPO/.mcp.json" 'del(.mcpServers.xcode) | if .mcpServers == {} then del(.mcpServers) else . end'
   fi
   write_exclude ""
-  rm -f "$manifest"
+  rm -f "$manifest" "$REPO/$LOCAL_REL"
   for d in .agents/skills .agents/rules .agents .claude/skills .claude/rules .claude/output-styles .claude; do
     rmdir "$REPO/$d" 2>/dev/null || true
   done

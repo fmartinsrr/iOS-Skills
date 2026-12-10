@@ -97,6 +97,9 @@ jq -e '.owned.allow | index("Bash(swift build *)") == null' "$R/.agents/apple-ki
   err "user's pre-existing rule recorded as kit-owned"
 [ "$(jq -r .outputStyle "$R/.claude/settings.local.json")" = Concise ] || err "outputStyle not set"
 grep -q '^/.claude/settings.local.json$' "$R/.git/info/exclude" || err "settings.local.json not excluded"
+[ "$(jq -r .kitPath "$R/.agents/apple-kit.local.json")" = "$ROOT" ] || err "kit path not recorded"
+grep -q '^/.agents/apple-kit.local.json$' "$R/.git/info/exclude" || err "apple-kit.local.json not excluded"
+jq -e '.groups | index("default") and index("ipad")' "$R/.agents/apple-kit.json" >/dev/null || err "manifest groups missing"
 
 total=0
 for f in "$R"/.agents/skills/*/SKILL.md; do
@@ -110,7 +113,8 @@ run "$R"
 
 # sticky --with / --without
 if [ "$HAS_XCODE" = 1 ]; then
-  run "$R" --with a11y
+  # the way /setup-repo applies groups: recorded installer path, run from the app repo
+  (cd "$R" && "$(jq -r .install .agents/apple-kit.local.json)" . --with a11y >"$T/out" 2>&1) || err "recorded installer path failed"
   expect .agents/skills/accessibility-voiceover-specialist
   run "$R"
   expect .agents/skills/accessibility-voiceover-specialist

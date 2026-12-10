@@ -28,7 +28,7 @@ Split the work into tracer-bullet slices: each a narrow end-to-end path (model â
 
 ## 4. Write
 
-Fill the template. Work through every item in [native-checklist.md](references/native-checklist.md) for the Platform section: decide it, or mark it N/A with a reason. No file paths or code, except a prototype snippet that pins a decision (state machine, model shape).
+Fill the template. Work through every item in [native-checklist.md](references/native-checklist.md) for the Platform section, starting from the Capabilities in AGENTS.md: what they require is mandatory, what they rule out is N/A. Decide the rest, or mark them N/A with a reason. No file paths or code, except a prototype snippet that pins a decision (state machine, model shape).
 
 ```markdown
 # <Feature>

@@ -1,6 +1,6 @@
 # Native checklist
 
-Decide each item for the feature, or mark it N/A with a reason.
+The Capabilities section in AGENTS.md settles many items: required ones are mandatory, unsupported ones are N/A. Decide the rest for this feature, or mark them N/A with a reason.
 
 ## States
 - Loading, empty, error with retry, stale or partial data, offline

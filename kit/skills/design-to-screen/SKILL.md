@@ -21,7 +21,7 @@ Reply with:
 - Component tree: each region of the design → an existing component and tokens, or "new" with the reason.
 - Data each region shows and where it comes from (existing model or service, or new).
 - Interactions and navigation.
-- What the design doesn't show: loading, empty, and error states; long text; largest Dynamic Type; dark mode; iPad and landscape. Give a recommended answer for each, worded so "yes" accepts.
+- What the design doesn't show: loading, empty, and error states; long text; largest Dynamic Type; dark mode; iPad and landscape. Settle what you can from the Capabilities in AGENTS.md; for the rest, give a recommended answer worded so "yes" accepts.
 
 Wait for confirmation. If the design is only a direction ("something like this"), offer variants first.
 
@@ -36,7 +36,7 @@ Wait for confirmation. If the design is only a direction ("something like this")
 - Follow the app's screen pattern from ui.md: view, state or view model, navigation API, SwiftUI or UIKit.
 - Use tokens and components. Hard-code colors, fonts, or spacing only when ui.md has none, and say so.
 - Strings go in the String Catalog.
-- Sample data plus `#Preview`s for default, empty, loading, error, dark mode, and the largest accessibility text size.
+- Sample data plus `#Preview`s for default, empty, loading, and error, and for each variant AGENTS.md Capabilities require (dark mode, largest accessibility text size, iPad, right-to-left).
 - Compile with the xcode-build skill.
 
 ## 5. Compare with the design

@@ -25,7 +25,7 @@ Use the spec's seams. None yet: propose them, one line each on what the seam cat
 - Write one failing test at a seam, run only that test, and see it fail for the expected reason.
 - Write the least code that passes it, run it, then take the next behavior.
 - Follow [testing.md](references/testing.md) for what makes a test worth keeping.
-- Views: no layout unit tests. Add `#Preview`s for each state the spec names (default, empty, loading, error, dark mode, largest Dynamic Type).
+- Views: no layout unit tests. Add `#Preview`s for each state the spec names (default, empty, loading, error) and each variant AGENTS.md Capabilities require (dark mode, largest Dynamic Type, iPad, right-to-left).
 - Compile often with the xcode-build skill. Fix warnings you introduce.
 
 ## 4. Verify

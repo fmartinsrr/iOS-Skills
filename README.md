@@ -16,7 +16,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 
 | You start with | Run |
 |---|---|
-| First session in a repo | `/setup-repo`: writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), `docs/agents/{architecture,ui,testing}.md` |
+| First session in a repo | `/setup-repo`: confirms capabilities with you (devices, accessibility, languages…), installs matching Xcode skill groups, writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), `docs/agents/{architecture,ui,testing}.md` |
 | A design sketch or screenshot | `/design-to-screen` |
 | An idea | `/grill` → `/spec` → `/implement` |
 | A well-known feature | `/spec` → `/implement` |
@@ -24,7 +24,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 | Switching session or agent | `/handoff` |
 | After a session | `/retro` |
 
-Specs live in `docs/specs/<feature>.md`, split into slices. `/implement docs/specs/x.md#2` builds one slice test-first and reviews it against the spec. All of these are user-invoked, so they cost no context until you run them. AGENTS.md's "Start here" block points to their files, so any agent can follow a flow.
+The confirmed capabilities live in AGENTS.md, so `/spec` pre-decides its native checklist and `/implement` and `/design-to-screen` know which preview variants matter. Specs live in `docs/specs/<feature>.md`, split into slices. `/implement docs/specs/x.md#2` builds one slice test-first and reviews it against the spec. All of these are user-invoked, so they cost no context until you run them. AGENTS.md's "Start here" block points to their files, so any agent can follow a flow.
 
 ## Agent-agnostic layout
 
@@ -38,7 +38,8 @@ Specs live in `docs/specs/<feature>.md`, split into slices. `/implement docs/spe
 | `.claude/skills/*`, `.claude/rules/*` | Symlinks into `.agents/` for Claude Code |
 | `.claude/settings.json` | Claude permissions, merged: allow build and test commands; deny reading `.p12`, `.p8`, provisioning profiles, `.env` |
 | `.claude/settings.local.json` | `outputStyle: Concise` (built into Claude Code). Personal, never committed |
-| `.agents/apple-kit.json` | Manifest of what the kit owns |
+| `.agents/apple-kit.json` | Manifest of what the kit owns and which groups are on |
+| `.agents/apple-kit.local.json` | Where the kit lives on this machine, so `/setup-repo` can change groups. Never committed |
 
 User-invoked skills set `disable-model-invocation: true` (Claude) and ship `agents/openai.yaml` with `allow_implicit_invocation: false` (Codex).
 
@@ -52,7 +53,7 @@ Copied from the selected Xcode (`xcrun agent plugin path --plugin-format claude`
 - Detected from the repo: `swiftui`, `ipad`, `macos`, `intents`, `ai`
 - Opt-in: `a11y`, `l10n`, `siri`, `documents`, `security`, `xcode-mcp`, `all`
 
-`--with a11y` is remembered, so plain re-runs keep it. `--without swiftui` drops a group even when it's detected. `xcode-mcp` adds Xcode's MCP server to `.mcp.json` for Claude; for Codex, run `codex mcp add xcode -- xcrun mcpbridge`. It needs Xcode running with the project open.
+`install.sh` picks groups from the `default` set and what it detects; `/setup-repo` then adds or drops groups based on the capabilities you confirm. `--with a11y` is remembered, so plain re-runs keep it. `--without swiftui` drops a group even when it's detected. `xcode-mcp` adds Xcode's MCP server to `.mcp.json` for Claude; for Codex, run `codex mcp add xcode -- xcrun mcpbridge`. It needs Xcode running with the project open.
 
 ## Modes
 

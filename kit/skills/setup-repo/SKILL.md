@@ -11,6 +11,7 @@ Run once per repo; re-run to refresh. It produces:
 - `AGENTS.md`: the single source of agent instructions, for every agent. At most 60 lines, loaded in every session, so facts and pointers only.
 - `CLAUDE.md`: exactly `@AGENTS.md`, plus Claude-only lines if any are truly needed.
 - `docs/agents/architecture.md`, `ui.md`, `testing.md`: read on demand through pointers in AGENTS.md. Write only the ones this repo has something to say about. At most 80 lines each.
+- The Xcode skill groups that match the app's confirmed capabilities.
 
 ## 1. Inspect (read-only; skim, don't read every file)
 
@@ -23,13 +24,19 @@ Run once per repo; re-run to refresh. It produces:
 - UI: design tokens (color/font/spacing extensions, asset catalog colors, a Theme or DesignSystem module), reusable components, screen structure, previews and sample data.
 - Tests: targets, frameworks (Swift Testing, XCTest, snapshot libraries), fakes and where they live, how dependencies get injected.
 
-## 2. Verify
+## 2. Capabilities
+
+Follow [capabilities.md](references/capabilities.md): gather the evidence, then ask one round. Number each question, state the evidence, give your recommended answer, and word it so "yes" accepts. Cover platforms and devices, accessibility level, languages, appearance, integrations planned soon, and whether to use Xcode MCP.
+
+From the answers, work out the Xcode skill groups to add or drop. Compare with `groups` in `.agents/apple-kit.json`.
+
+## 3. Verify
 
 Run the build and one fast test, following `.agents/skills/xcode-build/SKILL.md`. Record only commands that worked.
 
-## 3. Draft, confirm, write
+## 4. Draft, confirm, write
 
-Show the drafts (diffs for files that exist) and wait for approval before writing.
+Show the drafts (diffs for files that exist) and the skill-group change (`--with` / `--without`), then wait for one approval before writing.
 
 - CLAUDE.md has content and AGENTS.md doesn't exist: move the content into AGENTS.md; CLAUDE.md becomes the pointer.
 - Keep facts an agent can't get with one quick lookup: unwritten conventions, reasons, gotchas. Leave out generic advice, per-file listings, and anything the project files already state.
@@ -39,7 +46,10 @@ Show the drafts (diffs for files that exist) and wait for approval before writin
 ```markdown
 # <App>
 
-<One line: what it is.> <Platforms + minimum versions>. Swift <version>, <default isolation / strict concurrency>. Xcode <major>.
+<One line: what it is.> Swift <version>, <default isolation / strict concurrency>. Xcode <major>.
+
+## Capabilities
+- <confirmed in step 2; format in references/capabilities.md>
 
 ## Start here
 - Design sketch or screenshot → `/design-to-screen` (`.agents/skills/design-to-screen/SKILL.md`)
@@ -80,6 +90,12 @@ Show the drafts (diffs for files that exist) and wait for approval before writin
 - Seams: where tests attach (view models, services, reducers) and how dependencies are faked.
 - Fixtures and sample data; how to run one test.
 
-## 4. Finish
+## 5. Skills
 
-List the files written. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them.
+Run the approved change with the installer path from `.agents/apple-kit.local.json`: `"<install>" . --with <groups> --without <groups>`. It's remembered for later updates. No local file (the kit isn't installed on this machine): print the command for the user instead.
+
+Claude Code picks up new skills right away; other agents may need a restart.
+
+## 6. Finish
+
+List the files written and the skill groups changed. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them.
