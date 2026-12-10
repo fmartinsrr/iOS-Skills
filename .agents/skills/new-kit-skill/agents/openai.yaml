@@ -1,0 +1,5 @@
+interface:
+  display_name: "New Kit Skill"
+  short_description: "Add a skill or rule to kit/"
+policy:
+  allow_implicit_invocation: false

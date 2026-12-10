@@ -1,6 +1,6 @@
 # apple-kit
 
-One command gives an Apple-platform repo (iOS, iPadOS, watchOS, macOS, visionOS) a lean Claude Code setup: curated Xcode skills, a few kit skills, Swift rules, the built-in Concise output style, and safe permission defaults.
+One command gives an Apple-platform repo (iOS, iPadOS, watchOS, macOS, visionOS) a lean, agent-agnostic setup: a first-session command that writes AGENTS.md and focused docs, flows from sketch, idea, or bug to working code, curated Xcode skills, Swift rules, and safe permission defaults for Claude Code.
 
 ## Quick start
 
@@ -10,49 +10,69 @@ One command gives an Apple-platform repo (iOS, iPadOS, watchOS, macOS, visionOS)
 ./install.sh --list                       # Xcode skill groups
 ```
 
-Then open Claude Code in the app repo (accept the trust prompt; project permissions are ignored until you do) and run `/init-claude-md`. It writes a short CLAUDE.md with verified build and test commands.
+Then open your agent in the app repo and run `/setup-repo`. In Claude Code, accept the trust prompt first: project instructions and permissions are ignored until you do.
 
-## What gets installed
+## Daily flow
 
-| In the app repo | Source | Notes |
-|---|---|---|
-| `.claude/skills/xcode-build/` | kit | Low-output build, test, and xcresult recipes |
-| `.claude/skills/init-claude-md/` | kit | `/init-claude-md`; costs no context until you run it |
-| `.claude/rules/swift.md` | kit | Swift rules; loads only when Claude touches `.swift` files |
-| `.claude/settings.local.json` | install.sh | `outputStyle: Concise` (built into Claude Code). Personal, never committed |
-| `.claude/skills/<xcode-skill>/` | your Xcode | `default` group, detected groups, and `--with` groups |
-| `.claude/settings.json` | `kit/settings.json` | Merged. Allows build and test commands; denies reading `.p12`, `.p8`, provisioning profiles, `.env` |
-| `.claude/apple-kit.json` | install.sh | Manifest of what the kit owns |
+| You start with | Run |
+|---|---|
+| First session in a repo | `/setup-repo`: writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), `docs/agents/{architecture,ui,testing}.md` |
+| A design sketch or screenshot | `/design-to-screen` |
+| An idea | `/grill` → `/spec` → `/implement` |
+| A well-known feature | `/spec` → `/implement` |
+| A bug, crash, or slowness | `/diagnose` |
+| Switching session or agent | `/handoff` |
+| After a session | `/retro` |
+
+Specs live in `docs/specs/<feature>.md`, split into slices. `/implement docs/specs/x.md#2` builds one slice test-first and reviews it against the spec. All of these are user-invoked, so they cost no context until you run them. AGENTS.md's "Start here" block points to their files, so any agent can follow a flow.
+
+## Agent-agnostic layout
+
+| In the app repo | What it is |
+|---|---|
+| `AGENTS.md` | The instructions, for every agent. Written by `/setup-repo` |
+| `CLAUDE.md` | `@AGENTS.md` only |
+| `docs/agents/*.md`, `docs/specs/` | Read on demand through pointers in AGENTS.md |
+| `.agents/skills/` | Kit and Xcode skills. Codex and others read them here |
+| `.agents/rules/swift.md` | Swift conventions |
+| `.claude/skills/*`, `.claude/rules/*` | Symlinks into `.agents/` for Claude Code |
+| `.claude/settings.json` | Claude permissions, merged: allow build and test commands; deny reading `.p12`, `.p8`, provisioning profiles, `.env` |
+| `.claude/settings.local.json` | `outputStyle: Concise` (built into Claude Code). Personal, never committed |
+| `.agents/apple-kit.json` | Manifest of what the kit owns |
+
+User-invoked skills set `disable-model-invocation: true` (Claude) and ship `agents/openai.yaml` with `allow_implicit_invocation: false` (Codex).
 
 `Bash(xcodebuild *)` lets Claude build and test without asking. Builds run the project's script phases, so remove that rule in repos you don't trust.
 
 ## Xcode skill groups
 
-Skills are copied from the selected Xcode (`xcrun agent plugin path --plugin-format claude`, falling back to `xcrun agent skills export`), so they match your Xcode version and aren't committed here. Groups live in `xcode-skills.conf`:
+Copied from the selected Xcode (`xcrun agent plugin path --plugin-format claude`, falling back to `xcrun agent skills export`), so they match your Xcode version and aren't committed here. Groups live in `xcode-skills.conf`:
 
 - Always: `default` (modernize-tests, xctrace)
 - Detected from the repo: `swiftui`, `ipad`, `macos`, `intents`, `ai`
 - Opt-in: `a11y`, `l10n`, `siri`, `documents`, `security`, `xcode-mcp`, `all`
 
-`--with a11y` is remembered, so plain re-runs keep it. `--without swiftui` drops a group even when it's detected. `xcode-mcp` also adds Xcode's MCP server (`xcrun mcpbridge`) to `.mcp.json`; it needs Xcode running with the project open.
+`--with a11y` is remembered, so plain re-runs keep it. `--without swiftui` drops a group even when it's detected. `xcode-mcp` adds Xcode's MCP server to `.mcp.json` for Claude; for Codex, run `codex mcp add xcode -- xcrun mcpbridge`. It needs Xcode running with the project open.
 
 ## Modes
 
 - **Team** (default): everything is meant to be committed so teammates get it. The output style stays personal.
-- **`--private`**: nothing appears in git. Paths go in `.git/info/exclude` and permissions go in `settings.local.json`. Use this for client repos where you can't commit AI config.
+- **`--private`**: nothing appears in git. Kit paths, plus AGENTS.md, CLAUDE.md, `docs/agents/`, and `docs/specs/` when untracked, go in `.git/info/exclude`; permissions go in `settings.local.json`. For client repos where you can't commit AI config.
 
 ## Update and remove
 
-Re-run `install.sh` after pulling this repo or updating Xcode. It updates what it owns, prunes what it no longer ships, and skips files it didn't create. `./install.sh --uninstall <repo>` reverses everything except CLAUDE.md.
+Re-run `install.sh` after pulling this repo or updating Xcode. It updates what it owns, prunes what it no longer ships, and skips files it didn't create. `./install.sh --uninstall <repo>` reverses everything except AGENTS.md, CLAUDE.md, and `docs/`.
 
 ## Working on this repo
 
-`kit/` is what ships to app repos. `.claude/` is only for working on this repo: `/new-kit-skill` and `/sync-xcode`. Run `scripts/check.sh` after any change; it enforces the size budget and smoke-tests install, re-install, and uninstall.
+`kit/` ships to app repos. `.agents/skills/` (symlinked into `.claude/skills/`) is for working on this repo: `/new-kit-skill`, `/sync-xcode`, and `writing-for-agents`. Run `scripts/check.sh` after any change; it enforces the size budget and smoke-tests install, re-install, private mode, migration, and uninstall.
+
+Several kit skills are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); see `CREDITS.md`.
 
 ## Roadmap ideas
 
 - Swift concurrency skill (Swift 6 migration, isolation errors): the biggest gap in Xcode's set.
 - Opt-in format hook: run `swift format` (ships with Xcode) on edited files when the repo has a `.swift-format`.
-- `--global` flag: install the output style in `~/.claude` for every session.
-- Ship as a Claude Code plugin marketplace once stable, so updates don't need a re-run. The trade-off is namespaced skill names and a per-user install.
+- Issue tracker option for `/spec` (GitHub, Jira, Linear) instead of local files.
+- Glossary and decision records (`domain-modeling` from mattpocock/skills) for large apps.
 - CI: run `scripts/check.sh` on a macOS runner.

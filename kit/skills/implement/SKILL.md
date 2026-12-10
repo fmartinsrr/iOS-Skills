@@ -1,0 +1,52 @@
+---
+name: implement
+description: Implement a spec slice or a described change. Tests first at agreed seams, then build, verify, and review against the spec.
+disable-model-invocation: true
+argument-hint: "<docs/specs/x.md#N> or a description"
+metadata:
+  source: "Adapted from mattpocock/skills implement, tdd, and code-review (MIT, see LICENSE.md)"
+---
+
+# /implement
+
+## 1. Load
+
+- Spec path, optionally with `#N` for a slice: read the spec and state the slice title. Without a slice, take the first one whose blockers are done.
+- No spec: restate the task in 2–3 lines and confirm it.
+- Read the AGENTS.md pointers for the area: architecture, ui, testing.
+- Big slices: one per session. The spec carries the context into the next session.
+
+## 2. Seams
+
+Use the spec's seams. None yet: propose them, one line each on what the seam catches and misses, and confirm before writing tests.
+
+## 3. Red, then green, one behavior at a time
+
+- Write one failing test at a seam, run only that test, and see it fail for the expected reason.
+- Write the least code that passes it, run it, then take the next behavior.
+- Follow [testing.md](references/testing.md) for what makes a test worth keeping.
+- Views: no layout unit tests. Add `#Preview`s for each state the spec names (default, empty, loading, error, dark mode, largest Dynamic Type).
+- Compile often with the xcode-build skill. Fix warnings you introduce.
+
+## 4. Verify
+
+- Run the affected test targets once at the end.
+- UI changes: look at the result. Use an Xcode preview or device tool if one is available; otherwise run on a simulator and `xcrun simctl io booted screenshot <path>`. Compare with the spec or sketch.
+- Check each acceptance criterion with evidence: a test name, a screenshot, a command output.
+
+## 5. Review against the spec
+
+Diff since you started (`git diff`, plus untracked files). Report in a few lines:
+
+- Spec requirements missing or partial
+- Behavior nobody asked for
+- Requirements that look implemented but wrong
+- Breaks of AGENTS.md, docs/agents/, or `.agents/rules/` conventions
+
+Fix what's in scope. When your tool supports subagents, run this review in a fresh one with only the diff and the spec.
+
+## 6. Wrap up
+
+- Tick the slice's criteria in the spec and note decisions made along the way.
+- New reusable component or token: add it to `docs/agents/ui.md`. New pattern: `docs/agents/architecture.md`.
+- Leave changes uncommitted unless the user asked for commits. Name the next unblocked slice.

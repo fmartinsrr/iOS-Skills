@@ -1,0 +1,5 @@
+interface:
+  display_name: "Design to Screen"
+  short_description: "Build a screen from a design"
+policy:
+  allow_implicit_invocation: false

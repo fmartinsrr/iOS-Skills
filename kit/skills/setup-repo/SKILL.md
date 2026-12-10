@@ -1,0 +1,85 @@
+---
+name: setup-repo
+description: First-session setup. Writes AGENTS.md, a CLAUDE.md pointer, and docs/agents/ for this Apple-platform repo.
+disable-model-invocation: true
+---
+
+# /setup-repo
+
+Run once per repo; re-run to refresh. It produces:
+
+- `AGENTS.md`: the single source of agent instructions, for every agent. At most 60 lines, loaded in every session, so facts and pointers only.
+- `CLAUDE.md`: exactly `@AGENTS.md`, plus Claude-only lines if any are truly needed.
+- `docs/agents/architecture.md`, `ui.md`, `testing.md`: read on demand through pointers in AGENTS.md. Write only the ones this repo has something to say about. At most 80 lines each.
+
+## 1. Inspect (read-only; skim, don't read every file)
+
+- Existing instructions: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, `.cursor/rules`, `.github/copilot-instructions.md`, docs/. Their human-written rules carry over.
+- Project: `*.xcworkspace`, `*.xcodeproj`, `Package.swift`, `project.yml` (XcodeGen), `Project.swift` (Tuist), `Podfile`. Schemes: `xcodebuild -list -json`.
+- Settings: `grep -hoE '(IPHONEOS|MACOSX|WATCHOS|XROS)_DEPLOYMENT_TARGET = [^;]+|SWIFT_VERSION = [^;]+|SWIFT_DEFAULT_ACTOR_ISOLATION = [^;]+|SWIFT_STRICT_CONCURRENCY = [^;]+|TARGETED_DEVICE_FAMILY = [^;]+' */project.pbxproj | sort -u`
+- New files: `grep -c PBXFileSystemSynchronizedRootGroup */project.pbxproj` above 0 means folders sync; otherwise new files must be added to the project.
+- Tooling: `.swiftlint.yml`, `.swiftformat`, `.swift-format`, `fastlane/`, `.github/workflows/`, `ci_scripts/` (Xcode Cloud), `Makefile`, `mise.toml`.
+- Architecture: modules, local packages, and 3–5 representative files for state, navigation, DI, networking, persistence.
+- UI: design tokens (color/font/spacing extensions, asset catalog colors, a Theme or DesignSystem module), reusable components, screen structure, previews and sample data.
+- Tests: targets, frameworks (Swift Testing, XCTest, snapshot libraries), fakes and where they live, how dependencies get injected.
+
+## 2. Verify
+
+Run the build and one fast test, following `.agents/skills/xcode-build/SKILL.md`. Record only commands that worked.
+
+## 3. Draft, confirm, write
+
+Show the drafts (diffs for files that exist) and wait for approval before writing.
+
+- CLAUDE.md has content and AGENTS.md doesn't exist: move the content into AGENTS.md; CLAUDE.md becomes the pointer.
+- Keep facts an agent can't get with one quick lookup: unwritten conventions, reasons, gotchas. Leave out generic advice, per-file listings, and anything the project files already state.
+
+### AGENTS.md
+
+```markdown
+# <App>
+
+<One line: what it is.> <Platforms + minimum versions>. Swift <version>, <default isolation / strict concurrency>. Xcode <major>.
+
+## Start here
+- Design sketch or screenshot → `/design-to-screen` (`.agents/skills/design-to-screen/SKILL.md`)
+- New idea → `/grill`, then `/spec`, then `/implement`
+- Well-known feature (search, onboarding, settings…) → `/spec`, then `/implement`
+- Bug, crash, or slowness → `/diagnose` (`.agents/skills/diagnose/SKILL.md`)
+- Specs live in `docs/specs/`.
+
+## Commands
+- Build: `<command>`
+- Test: `<command>`
+- One test: `<command>`
+- Lint/format: `<command>`
+
+## Read when relevant
+- Before adding a feature or module: `docs/agents/architecture.md`
+- Before building UI: `docs/agents/ui.md`
+- Before writing tests: `docs/agents/testing.md`
+- Before editing Swift: `.agents/rules/swift.md`
+
+## Gotchas
+- <non-obvious traps: generated code, required env, adding files to the project, secrets>
+```
+
+### docs/agents/architecture.md
+- Modules, targets, and packages: what each owns and who may import whom.
+- Data flow: state, navigation, DI, networking, persistence, each with one example file path.
+- Where a new feature goes: folders and the files a typical feature adds.
+
+### docs/agents/ui.md
+- Design tokens: the API to use (`Color.brand.primary`, `.font(.app.title)`, spacing constants), not raw values.
+- Reusable components: path and when to use each.
+- Screen pattern: view and state split, loading/empty/error views, navigation API.
+- Previews: required states and sample-data helpers. Accessibility baseline.
+
+### docs/agents/testing.md
+- Test targets and what each covers; framework; snapshot tests if any.
+- Seams: where tests attach (view models, services, reducers) and how dependencies are faked.
+- Fixtures and sample data; how to run one test.
+
+## 4. Finish
+
+List the files written. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grill"
+  short_description: "Interview to sharpen an idea"
+policy:
+  allow_implicit_invocation: false

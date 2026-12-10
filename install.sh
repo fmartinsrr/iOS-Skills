@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Install a lean Claude Code setup into an Apple-platform repo. Re-run to update.
+# Install a lean, agent-agnostic setup into an Apple-platform repo. Re-run to update.
+# Shared content goes in .agents/ (read by any agent); Claude gets symlinks in .claude/.
 # Needs: macOS, Xcode 26.3+ (for Xcode skills), jq (ships with macOS).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 KIT="$ROOT/kit"
 CATALOG="$ROOT/xcode-skills.conf"
-MANIFEST_REL=".claude/apple-kit.json"
+MANIFEST_REL=".agents/apple-kit.json"
+LEGACY_MANIFEST=".claude/apple-kit.json" # v1 location
 STYLE="Concise" # built into Claude Code; ship kit/output-styles/<name>.md for a custom one
 MARK_BEGIN="# >>> apple-kit (managed by install.sh)"
 MARK_END="# <<< apple-kit"
@@ -129,7 +131,7 @@ kit_items() {
 safe_rm() {
   case "$1" in
     *..*) warn "refusing to remove $1"; return 0 ;;
-    .claude/skills/?* | .claude/rules/?* | .claude/output-styles/?*) ;;
+    .agents/skills/?* | .agents/rules/?* | .claude/skills/?* | .claude/rules/?* | .claude/output-styles/?*) ;;
     *) warn "refusing to remove $1"; return 0 ;;
   esac
   if [ "$DRY" = 0 ]; then rm -rf "${REPO:?}/$1"; fi
@@ -231,11 +233,15 @@ cmd_install() {
   REPO="$(cd "$1" && pwd)"
   [ "$REPO" != "$ROOT" ] || die "that's the kit repo; pass an app repo"
   local manifest="$REPO/$MANIFEST_REL" old='{}' mode git_dir="" detected with without
-  if [ -f "$manifest" ]; then old="$(cat "$manifest")"; fi
+  if [ -f "$manifest" ]; then
+    old="$(cat "$manifest")"
+  elif [ -f "$REPO/$LEGACY_MANIFEST" ]; then
+    old="$(cat "$REPO/$LEGACY_MANIFEST")"
+  fi
 
   mode="$(jq -r '.mode // "team"' <<<"$old")"
   if [ "$PRIVATE" = 1 ]; then
-    if [ -f "$manifest" ] && [ "$mode" = team ]; then die "installed in team mode; --uninstall first"; fi
+    if [ "$old" != "{}" ] && [ "$mode" = team ]; then die "installed in team mode; --uninstall first"; fi
     mode=private
   fi
   git_dir="$(git -C "$REPO" rev-parse --absolute-git-dir 2>/dev/null)" || git_dir=""
@@ -252,25 +258,33 @@ cmd_install() {
   done
 
   find_xcode_skills
+  # plan lines: source, destination, Claude symlink (empty for Claude-only items)
   local plan="" rel name picked=""
-  for rel in $(kit_items); do plan="$plan$KIT/$rel	.claude/$rel"$'\n'; done
+  for rel in $(kit_items); do
+    case "$rel" in
+      output-styles/*) plan="$plan$KIT/$rel	.claude/$rel"$'\n' ;;
+      *) plan="$plan$KIT/$rel	.agents/$rel	.claude/$rel"$'\n' ;;
+    esac
+  done
   for name in $(xcode_skill_names); do
     if has_group all || has_group "$(group_of "$name")"; then
-      plan="$plan$XCODE_SKILLS/$name	.claude/skills/$name"$'\n'
+      plan="$plan$XCODE_SKILLS/$name	.agents/skills/$name	.claude/skills/$name"$'\n'
       picked="$picked $name"
     fi
   done
 
   # copy, never touching paths we don't manage
-  local old_paths new_paths="" skipped="" removed="" src p
+  local old_paths new_paths="" skipped="" removed="" src link p
   old_paths="$(jq -r '.paths[]?' <<<"$old")"
-  while IFS=$'\t' read -r src rel; do
+  foreign() { { [ -e "$REPO/$1" ] || [ -L "$REPO/$1" ]; } && ! grep -qxF "$1" <<<"$old_paths"; }
+  while IFS=$'\t' read -r src rel link; do
     if [ -z "$rel" ]; then continue; fi
-    if [ -e "$REPO/$rel" ] && ! grep -qxF "$rel" <<<"$old_paths"; then
+    if foreign "$rel" || { [ -n "$link" ] && foreign "$link"; }; then
       skipped="$skipped $rel"
       continue
     fi
     new_paths="$new_paths$rel"$'\n'
+    if [ -n "$link" ]; then new_paths="$new_paths$link"$'\n'; fi
     if [ "$DRY" = 0 ]; then
       rm -rf "${REPO:?}/$rel"
       mkdir -p "$(dirname "$REPO/$rel")"
@@ -278,6 +292,11 @@ cmd_install() {
       chmod -R u+w "$REPO/$rel"
       # Xcode's plugin namespaces cross-skill references; project skills aren't namespaced.
       find "$REPO/$rel" -name '*.md' -exec sed -i '' 's/xcode-integration://g' {} +
+      if [ -n "$link" ]; then
+        rm -rf "${REPO:?}/$link"
+        mkdir -p "$(dirname "$REPO/$link")"
+        ln -s "../../$rel" "$REPO/$link"
+      fi
     fi
   done <<<"$plan"
   for p in $old_paths; do
@@ -291,7 +310,7 @@ cmd_install() {
   if [ "$mode" = private ]; then sfile=".claude/settings.local.json"; fi
   mcp="$(jq -r '.mcp // false' <<<"$old")"
   if [ "$DRY" = 0 ]; then
-    mkdir -p "$REPO/.claude"
+    mkdir -p "$REPO/.claude" "$REPO/.agents"
     if [ ! -s "$REPO/$sfile" ]; then echo '{}' >"$REPO/$sfile"; fi
     owned="$(owned_rules "$REPO/$sfile" "$(jq -c '.owned // {}' <<<"$old")")"
     merge_settings "$REPO/$sfile" "$(jq -c '.owned // {}' <<<"$old")"
@@ -314,7 +333,10 @@ cmd_install() {
       if [ "$mode" = private ]; then
         for p in $new_paths; do lines="$lines"$'\n'"/$p"; done
         lines="$lines"$'\n'"/$MANIFEST_REL"
-        if ! is_tracked CLAUDE.md; then lines="$lines"$'\n'"/CLAUDE.md"; fi
+        # what /setup-repo and /spec write, unless the team already tracks it
+        for p in AGENTS.md CLAUDE.md docs/agents docs/specs; do
+          if ! is_tracked "$p"; then lines="$lines"$'\n'"/$p"; fi
+        done
         if [ "$mcp" = true ]; then lines="$lines"$'\n'"/.mcp.json"; fi
       fi
       write_exclude "$lines"
@@ -325,7 +347,8 @@ cmd_install() {
       --argjson owned "$owned" --argjson mcp "$mcp" '
       def list: split("[ \n]"; null) | map(select(. != ""));
       {kit: $kit, xcode: $xcode, mode: $mode, with: ($with | list), without: ($without | list),
-       paths: ($paths | list), settings: $settings, owned: $owned, mcp: $mcp}' >"$REPO/$MANIFEST_REL"
+       paths: ($paths | list), settings: $settings, owned: $owned, mcp: $mcp}' >"$manifest"
+    rm -f "$REPO/$LEGACY_MANIFEST"
   fi
   if [ "$mcp" = true ] || has_group xcode-mcp; then mcp_note=" + Xcode MCP in .mcp.json"; fi
 
@@ -333,13 +356,14 @@ cmd_install() {
   echo "groups: $(words "$SEL")"
   echo "xcode ${XCODE_BUILD:-?}:${picked:- none}"
   echo "kit: $(kit_items | xargs)"
+  echo "layout: .agents/ (any agent), symlinked into .claude/"
   echo "settings: permissions → $sfile$mcp_note; outputStyle $STYLE → .claude/settings.local.json"
   if [ -n "$skipped" ]; then echo "skipped (exists, not managed by apple-kit):$skipped"; fi
   if [ -n "$removed" ]; then echo "removed:$removed"; fi
   if [ "$mode" = private ]; then
-    echo "next: run /init-claude-md in Claude Code. Nothing here shows up in git."
+    echo "next: run /setup-repo in your agent. Nothing here shows up in git."
   else
-    echo "next: run /init-claude-md in Claude Code, then review and commit .claude/ and CLAUDE.md."
+    echo "next: run /setup-repo in your agent, then review and commit .agents/, .claude/, AGENTS.md, CLAUDE.md, docs/agents/."
   fi
 }
 
@@ -347,6 +371,7 @@ cmd_uninstall() {
   [ -d "$1" ] || die "not a directory: $1"
   REPO="$(cd "$1" && pwd)"
   local manifest="$REPO/$MANIFEST_REL" m p sfile d
+  if [ ! -f "$manifest" ] && [ -f "$REPO/$LEGACY_MANIFEST" ]; then manifest="$REPO/$LEGACY_MANIFEST"; fi
   [ -f "$manifest" ] || die "no $MANIFEST_REL in $REPO"
   m="$(cat "$manifest")"
   for p in $(jq -r '.paths[]?' <<<"$m"); do safe_rm "$p"; done
@@ -360,8 +385,10 @@ cmd_uninstall() {
   fi
   write_exclude ""
   rm -f "$manifest"
-  for d in skills rules output-styles ""; do rmdir "$REPO/.claude/$d" 2>/dev/null || true; done
-  echo "apple-kit removed from $REPO (CLAUDE.md left as is)"
+  for d in .agents/skills .agents/rules .agents .claude/skills .claude/rules .claude/output-styles .claude; do
+    rmdir "$REPO/$d" 2>/dev/null || true
+  done
+  echo "apple-kit removed from $REPO (AGENTS.md, CLAUDE.md, docs/ left as is)"
 }
 
 # ---------- main ----------

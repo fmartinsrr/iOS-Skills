@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Repo"
+  short_description: "Write AGENTS.md and docs/agents for this repo"
+policy:
+  allow_implicit_invocation: false

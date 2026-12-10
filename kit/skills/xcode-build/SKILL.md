@@ -9,7 +9,7 @@ xcodebuild logs are huge. Never print a full log into the conversation: use `-qu
 
 ## Order of preference
 1. Xcode MCP tools (`BuildProject`, test tools) when the `xcode` MCP server is connected and the project is open in Xcode.
-2. Commands in CLAUDE.md.
+2. Commands in AGENTS.md.
 3. The recipes below.
 
 ## Discover

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sync Xcode"
+  short_description: "Update xcode-skills.conf after an Xcode update"
+policy:
+  allow_implicit_invocation: false
