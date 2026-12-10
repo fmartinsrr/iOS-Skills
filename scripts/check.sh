@@ -76,7 +76,7 @@ expect_link() { [ -L "$R/$1" ] && [ -e "$R/$1" ] || err "not a working symlink: 
 
 # team mode
 run "$R"
-for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro; do
+for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro self-improve; do
   expect ".agents/skills/$s/SKILL.md"
   expect_link ".claude/skills/$s"
 done
@@ -135,6 +135,7 @@ mkdir -p "$R/docs/agents"
 echo "# App" >"$R/AGENTS.md"
 echo "@AGENTS.md" >"$R/CLAUDE.md"
 echo "x" >"$R/docs/agents/ui.md"
+mkdir -p "$R/docs/audits" && echo "x" >"$R/docs/audits/2026-01-01-all.md"
 [ -z "$(git -C "$R" status --porcelain)" ] || { err "private mode shows in git status:"; git -C "$R" status --porcelain; }
 rm -rf "$R/docs" "$R/AGENTS.md" "$R/CLAUDE.md"
 run --uninstall "$R"

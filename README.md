@@ -21,6 +21,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 | An idea | `/grill` → `/spec` → `/implement` |
 | A well-known feature | `/spec` → `/implement` |
 | A bug, crash, or slowness | `/diagnose` |
+| A project health review | `/self-improve`: read-only audit in `docs/audits/` with rated findings and suggested sessions; pick one, then `/spec docs/audits/<file>.md#S1` → `/implement` |
 | Switching session or agent | `/handoff` |
 | After a session | `/retro` |
 
@@ -58,7 +59,7 @@ Copied from the selected Xcode (`xcrun agent plugin path --plugin-format claude`
 ## Modes
 
 - **Team** (default): everything is meant to be committed so teammates get it. The output style stays personal.
-- **`--private`**: nothing appears in git. Kit paths, plus AGENTS.md, CLAUDE.md, `docs/agents/`, and `docs/specs/` when untracked, go in `.git/info/exclude`; permissions go in `settings.local.json`. For client repos where you can't commit AI config.
+- **`--private`**: nothing appears in git. Kit paths, plus AGENTS.md, CLAUDE.md, `docs/agents/`, `docs/specs/`, and `docs/audits/` when untracked, go in `.git/info/exclude`; permissions go in `settings.local.json`. For client repos where you can't commit AI config.
 
 ## Update and remove
 

@@ -335,7 +335,7 @@ cmd_install() {
         for p in $new_paths; do lines="$lines"$'\n'"/$p"; done
         lines="$lines"$'\n'"/$MANIFEST_REL"
         # what /setup-repo and /spec write, unless the team already tracks it
-        for p in AGENTS.md CLAUDE.md docs/agents docs/specs; do
+        for p in AGENTS.md CLAUDE.md docs/agents docs/specs docs/audits; do
           if ! is_tracked "$p"; then lines="$lines"$'\n'"/$p"; fi
         done
         if [ "$mcp" = true ]; then lines="$lines"$'\n'"/.mcp.json"; fi
