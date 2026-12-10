@@ -69,7 +69,11 @@ Re-run `install.sh` after pulling this repo or updating Xcode. It updates what i
 
 ## Working on this repo
 
-`kit/` ships to app repos. `.agents/skills/` (symlinked into `.claude/skills/`) is for working on this repo: `/new-kit-skill`, `/sync-xcode`, and `writing-for-agents`. Run `scripts/check.sh` after any change; it enforces the size budget and smoke-tests install, re-install, private mode, migration, and uninstall.
+`kit/` ships to app repos. `.agents/skills/` (symlinked into `.claude/skills/`) is for working on this repo: `/new-kit-skill`, `/update-kit`, and `writing-for-agents`. Run `scripts/check.sh` after any change; it enforces the size budget and smoke-tests install, re-install, private mode, migration, and uninstall.
+
+## Keeping the kit current
+
+Run `/update-kit` in this repo. It runs `scripts/upstream.sh check`, which compares `upstream.json` with the selected Xcode, the upstream repos the kit adapts (only the files it uses), Apple's HIG pages, and the installed Claude Code and Codex. It then proposes each port for your approval, pins what you reviewed, and adds a `CHANGELOG.md` entry. To evaluate a new source, run `/update-kit compare <git-url>`. App repos get the new version when you re-run `./install.sh <repo>` there.
 
 Several kit skills are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); see `CREDITS.md`.
 

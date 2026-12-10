@@ -8,7 +8,9 @@ Installs a lean, agent-agnostic setup into Apple-platform app repos (iOS, iPadOS
 - `install.sh`: install, update, `--uninstall`, `--list`. Tracks what it owns in `<repo>/.agents/apple-kit.json`.
 - `scripts/check.sh`: lints kit/ against the budget and smoke-tests install.sh. Run after every change.
 - `.agents/skills/`: INTERNAL skills for working on this repo, symlinked into `.claude/skills/`.
-- `CREDITS.md`: skills adapted from mattpocock/skills (MIT); adapted skill folders carry `LICENSE.md`.
+- `CREDITS.md`: adapted sources and their licenses; adapted skill folders carry `LICENSE.md`.
+- `upstream.json`: pinned sources (Xcode build, upstream repos and which kit files they feed, Apple HIG pages, Claude Code and Codex versions). `scripts/upstream.sh` checks, pins, and compares.
+- `CHANGELOG.md`: one entry per version; tags are `vX.Y.Z`.
 
 ## App-repo flow the kit sets up
 `/setup-repo` (first session) writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), and `docs/agents/`. Then: sketch → `/design-to-screen`; idea → `/grill` → `/spec` → `/implement`; known feature → `/spec` → `/implement`; bug → `/diagnose`; project review → `/audit` → `/spec <audit>#S<n>`; messy agent setup → `/cleanup` (also part of `/setup-repo`); generated-sounding text or UI → `/stop-slop` (its writing pass also runs inside the other skills). Plus `/handoff`, `/retro`.
@@ -25,4 +27,4 @@ Installs a lean, agent-agnostic setup into Apple-platform app repos (iOS, iPadOS
 ## Workflows
 - Writing skills, AGENTS.md, or docs agents read: follow `.agents/skills/writing-for-agents/SKILL.md`.
 - Add or change kit content: `/new-kit-skill`.
-- After an Xcode update: `/sync-xcode`.
+- Keep the kit current (Xcode, upstream skills, HIG, agent conventions), or compare a new source: `/update-kit`.

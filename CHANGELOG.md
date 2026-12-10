@@ -1,0 +1,35 @@
+# Changelog
+
+Pre-1.0 versioning: the minor version goes up for new or changed skills and behavior, the patch version for fixes and doc updates. Tags are `vX.Y.Z`. Each app repo records its installed version in `.agents/apple-kit.json`.
+
+## 0.7.0 (unreleased)
+
+- `/update-kit` replaces `/sync-xcode`. It checks Xcode, the adapted upstream skills, Apple HIG pages, and the Claude Code and Codex versions against `upstream.json`, then proposes ports for approval.
+- `scripts/upstream.sh` checks sources, pins reviewed versions, and fetches candidate repos to compare.
+- The installer reports the kit version from git tags.
+
+## 0.6.0
+
+- `/stop-slop` with writing, UI copy, and native UI references. `/spec`, `/audit`, `/handoff`, `/setup-repo`, `/retro`, and `/implement` run its writing pass; views are built against its UI references.
+- Code-slop checklist in `/implement`'s review.
+
+## 0.5.0
+
+- `/cleanup`, also run by `/setup-repo`: inventories skills, plugins, MCP servers, and hooks, and removes or disables per project what conflicts with the kit or doesn't fit.
+
+## 0.4.0
+
+- `/audit`: read-only project audit with rated findings and suggested development sessions. `/spec` accepts an audit session.
+
+## 0.3.0
+
+- `/setup-repo` confirms capabilities, records them in AGENTS.md, and installs the matching Xcode skill groups.
+
+## 0.2.0
+
+- Agent-agnostic layout: AGENTS.md holds the instructions, `.agents/` holds skills and rules, `.claude/` gets symlinks.
+- `/setup-repo`, `/grill`, `/spec`, `/implement`, `/design-to-screen`, `/diagnose`, `/handoff`, `/retro`, several adapted from mattpocock/skills.
+
+## 0.1.0
+
+- Installer with curated Xcode skills, `xcode-build`, the Swift rule, the Concise output style, and permission defaults.

@@ -1,0 +1,319 @@
+{
+  "xcode": {
+    "build": "27C47",
+    "checked": "2026-12-10"
+  },
+  "agents": {
+    "claude": {
+      "version": "2.1.332",
+      "changelog": "https://code.claude.com/docs/en/changelog",
+      "conventions": [
+        "SKILL.md frontmatter: name, description, disable-model-invocation, argument-hint, metadata",
+        ".claude/skills and .claude/rules follow symlinks into .agents/",
+        ".claude/rules paths: frontmatter scopes loading",
+        "CLAUDE.md @AGENTS.md import",
+        "settings: permissions allow/deny syntax, outputStyle, skillOverrides, disabledMcpjsonServers",
+        "built-in output style named Concise",
+        "claude plugin list --json and claude plugin disable --scope local"
+      ],
+      "checked": "2026-12-10"
+    },
+    "codex": {
+      "version": "26.917.62051",
+      "changelog": "https://learn.chatgpt.com/codex/changelog",
+      "conventions": [
+        "skills scanned in .agents/skills from cwd to repo root, symlinks followed",
+        "agents/openai.yaml policy.allow_implicit_invocation: false",
+        "AGENTS.md read root to cwd; no @import",
+        "config.toml mcp_servers.<id>.enabled and [[skills.config]]"
+      ],
+      "checked": "2026-12-10"
+    }
+  },
+  "repos": [
+    {
+      "name": "mattpocock-skills",
+      "url": "https://github.com/mattpocock/skills",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "license": "MIT",
+      "map": [
+        {
+          "from": "LICENSE",
+          "to": [
+            "CREDITS.md"
+          ]
+        },
+        {
+          "from": "skills/productivity/grilling/SKILL.md",
+          "to": [
+            "kit/skills/grill/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/to-spec/SKILL.md",
+          "to": [
+            "kit/skills/spec/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/to-tickets/SKILL.md",
+          "to": [
+            "kit/skills/spec/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/implement/SKILL.md",
+          "to": [
+            "kit/skills/implement/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/tdd/SKILL.md",
+          "to": [
+            "kit/skills/implement/SKILL.md",
+            "kit/skills/implement/references/testing.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/tdd/tests.md",
+          "to": [
+            "kit/skills/implement/references/testing.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/tdd/mocking.md",
+          "to": [
+            "kit/skills/implement/references/testing.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/code-review/SKILL.md",
+          "to": [
+            "kit/skills/implement/SKILL.md",
+            "kit/skills/implement/references/code-slop.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/diagnosing-bugs/SKILL.md",
+          "to": [
+            "kit/skills/diagnose/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/productivity/handoff/SKILL.md",
+          "to": [
+            "kit/skills/handoff/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/retro/SKILL.md",
+          "to": [
+            "kit/skills/retro/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/prototype/SKILL.md",
+          "to": [
+            "kit/skills/design-to-screen/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/engineering/prototype/UI.md",
+          "to": [
+            "kit/skills/design-to-screen/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/productivity/writing-for-agents/SKILL.md",
+          "to": [
+            ".agents/skills/writing-for-agents/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/productivity/writing-for-agents/SKILL-MECHANICS.md",
+          "to": [
+            ".agents/skills/writing-for-agents/SKILL-MECHANICS.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "license": "MIT",
+      "map": [
+        {
+          "from": "LICENSE",
+          "to": [
+            "kit/skills/stop-slop/LICENSE.md"
+          ]
+        },
+        {
+          "from": "SKILL.md",
+          "to": [
+            "kit/skills/stop-slop/references/writing.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "slopkit",
+      "url": "https://github.com/ehmo/slopkit",
+      "commit": "b33718bb9283c11b09567dc714f92d90ffb7bd16",
+      "license": "MIT",
+      "map": [
+        {
+          "from": "LICENSE",
+          "to": [
+            "kit/skills/stop-slop/LICENSE.md"
+          ]
+        },
+        {
+          "from": "skills/slopbeth/SKILL.md",
+          "to": [
+            "kit/skills/stop-slop/SKILL.md",
+            "kit/skills/stop-slop/references/writing.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stop-slop",
+      "url": "https://github.com/hardikpandya/stop-slop",
+      "commit": "8da1f030185bdfe8471220585162991eaeb970e9",
+      "license": "MIT",
+      "map": [
+        {
+          "from": "LICENSE",
+          "to": [
+            "kit/skills/stop-slop/LICENSE.md"
+          ]
+        },
+        {
+          "from": "SKILL.md",
+          "to": [
+            "kit/skills/stop-slop/references/writing.md"
+          ]
+        },
+        {
+          "from": "references/phrases.md",
+          "to": [
+            "kit/skills/stop-slop/references/writing.md"
+          ]
+        },
+        {
+          "from": "references/structures.md",
+          "to": [
+            "kit/skills/stop-slop/references/writing.md"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anthropic-skills",
+      "url": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "map": [
+        {
+          "from": "skills/frontend-design/LICENSE.txt",
+          "to": [
+            "kit/skills/stop-slop/LICENSE.md"
+          ]
+        },
+        {
+          "from": "skills/frontend-design/SKILL.md",
+          "to": [
+            "kit/skills/stop-slop/references/ui-copy.md",
+            "kit/skills/stop-slop/references/ui-visual.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "name": "hig-writing",
+      "page": "writing",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-copy.md"
+      ],
+      "hash": "a24b152e8f6bd343",
+      "latestChange": "December 16, 2025"
+    },
+    {
+      "name": "hig-buttons",
+      "page": "buttons",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-copy.md",
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "7856f9bfbf69f98c",
+      "latestChange": "December 16, 2025"
+    },
+    {
+      "name": "hig-alerts",
+      "page": "alerts",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-copy.md"
+      ],
+      "hash": "258ef4120b015799",
+      "latestChange": "February 2, 2024"
+    },
+    {
+      "name": "hig-materials",
+      "page": "materials",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "91800438e3a9b313",
+      "latestChange": "September 9, 2025"
+    },
+    {
+      "name": "hig-color",
+      "page": "color",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "79eda9c471712fd1",
+      "latestChange": "December 16, 2025"
+    },
+    {
+      "name": "hig-typography",
+      "page": "typography",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "680ea778fd955d43",
+      "latestChange": "December 16, 2025"
+    },
+    {
+      "name": "hig-layout",
+      "page": "layout",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "af1bfb11e37aa0a8",
+      "latestChange": "September 9, 2026"
+    },
+    {
+      "name": "hig-sf-symbols",
+      "page": "sf-symbols",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "c64c8d8485cfe1ef",
+      "latestChange": "July 28, 2025"
+    },
+    {
+      "name": "hig-motion",
+      "page": "motion",
+      "used_by": [
+        "kit/skills/stop-slop/references/ui-visual.md"
+      ],
+      "hash": "988e58f41fc0a62f",
+      "latestChange": "September 9, 2025"
+    }
+  ]
+}

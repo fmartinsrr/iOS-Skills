@@ -1,0 +1,5 @@
+interface:
+  display_name: "Update Kit"
+  short_description: "Bring the kit up to date with its sources"
+policy:
+  allow_implicit_invocation: false

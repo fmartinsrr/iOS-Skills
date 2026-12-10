@@ -46,6 +46,24 @@ for l in "$ROOT"/.claude/skills/*; do
 done
 jq -e . "$ROOT/kit/settings.json" >/dev/null || err "kit/settings.json isn't valid JSON"
 bash -n "$ROOT/install.sh" || err "install.sh has syntax errors"
+bash -n "$ROOT/scripts/upstream.sh" || err "upstream.sh has syntax errors"
+
+# upstream.json: valid, every mapped file exists, every adapted skill is mapped
+U="$ROOT/upstream.json"
+if jq -e '.xcode and .agents and .repos and .docs' "$U" >/dev/null 2>&1; then
+  for t in $(jq -r '.repos[].map[].to[], .docs[].used_by[]' "$U" | sort -u); do
+    [ -e "$ROOT/$t" ] || err "upstream.json maps to a missing file: $t"
+  done
+  for f in "$ROOT"/kit/skills/*/SKILL.md; do
+    dir="$(basename "$(dirname "$f")")"
+    if frontmatter "$f" | grep -q '^  source:' && ! jq -r '.repos[].map[].to[]' "$U" | grep -q "^kit/skills/$dir/"; then
+      err "kit/skills/$dir has metadata.source but no upstream.json entry"
+    fi
+  done
+  note "upstream.json: $(jq '.repos | length' "$U") repos, $(jq '.docs | length' "$U") HIG pages, Xcode $(jq -r .xcode.build "$U")"
+else
+  err "upstream.json is missing or invalid"
+fi
 
 echo "== smoke test"
 T="$(mktemp -d)"

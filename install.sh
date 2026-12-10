@@ -167,7 +167,7 @@ write_exclude() {
 
 is_tracked() { git -C "$REPO" ls-files --error-unmatch "$1" >/dev/null 2>&1; }
 
-kit_version() { git -C "$ROOT" describe --always --dirty 2>/dev/null || echo dev; }
+kit_version() { git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo dev; }
 
 # ---------- settings ----------
 
@@ -354,7 +354,7 @@ cmd_install() {
   fi
   if [ "$mcp" = true ] || has_group xcode-mcp; then mcp_note=" + Xcode MCP in .mcp.json"; fi
 
-  echo "apple-kit → $REPO ($mode$([ "$DRY" = 1 ] && echo ', dry run, nothing changed'))"
+  echo "apple-kit $(kit_version) → $REPO ($mode$([ "$DRY" = 1 ] && echo ', dry run, nothing changed'))"
   echo "groups: $(words "$SEL")"
   echo "xcode ${XCODE_BUILD:-?}:${picked:- none}"
   echo "kit: $(kit_items | xargs)"
