@@ -32,7 +32,7 @@ for f in "$ROOT"/kit/skills/*/SKILL.md "$ROOT"/.agents/skills/*/SKILL.md; do
     grep -q 'allow_implicit_invocation: false' "$d/agents/openai.yaml" 2>/dev/null ||
       err "$where: user-invoked but agents/openai.yaml lacks allow_implicit_invocation: false"
   fi
-  if grep -q 'mattpocock' "$f" && [ ! -f "$d/LICENSE.md" ]; then err "$where: adapted skill without LICENSE.md"; fi
+  if frontmatter "$f" | grep -q '^  source:' && [ ! -f "$d/LICENSE.md" ]; then err "$where: adapted skill (metadata.source) without LICENSE.md"; fi
   case "$where" in kit/*) note "$where: $lines lines, $cost description chars in context" ;; esac
 done
 for f in "$ROOT"/kit/rules/*.md; do
@@ -76,7 +76,7 @@ expect_link() { [ -L "$R/$1" ] && [ -e "$R/$1" ] || err "not a working symlink: 
 
 # team mode
 run "$R"
-for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro audit cleanup; do
+for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro audit cleanup stop-slop; do
   expect ".agents/skills/$s/SKILL.md"
   expect_link ".claude/skills/$s"
 done

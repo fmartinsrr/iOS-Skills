@@ -16,5 +16,6 @@ Write `$TMPDIR/handoff-<yyyy-mm-dd-hhmm>-<topic>.md` (outside the repo) and prin
 - Cover: goal, what's done, what's in progress, decisions and their reasons, open questions, dead ends already tried.
 - End with "Next": the command to run first (for example `/implement docs/specs/x.md#3`).
 - Redact secrets and personal data.
+- Before saving, run the writing pass on the text: `.agents/skills/stop-slop/SKILL.md`, embedded mode.
 
 If the user said what the next session is for, tailor the document to that.

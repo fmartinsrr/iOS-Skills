@@ -35,7 +35,8 @@ Wait for confirmation. If the design is only a direction ("something like this")
 
 - Follow the app's screen pattern from ui.md: view, state or view model, navigation API, SwiftUI or UIKit.
 - Use tokens and components. Hard-code colors, fonts, or spacing only when ui.md has none, and say so.
-- Strings go in the String Catalog.
+- Avoid the generated defaults in `.agents/skills/stop-slop/references/ui-visual.md` (cards everywhere, gradients, fixed font sizes, glass on content, custom system controls).
+- Strings go in the String Catalog, written per `.agents/skills/stop-slop/references/ui-copy.md`.
 - Sample data plus `#Preview`s for default, empty, loading, and error, and for each variant AGENTS.md Capabilities require (dark mode, largest accessibility text size, iPad, right-to-left).
 - Compile with the xcode-build skill.
 
@@ -43,6 +44,7 @@ Wait for confirmation. If the design is only a direction ("something like this")
 
 - Capture the result: an Xcode preview tool if available; otherwise run on a simulator, navigate there (launch argument or deep link), and `xcrun simctl io booted screenshot <path>`.
 - Compare side by side. List differences: spacing, alignment, font, weight, color, icons, corner radius.
+- Run the "Before calling a screen done" checks in ui-visual.md.
 - Fix and recapture, up to 3 rounds. Report what still differs and needs a decision.
 
 ## 6. Finish

@@ -25,7 +25,7 @@ Use the spec's seams. None yet: propose them, one line each on what the seam cat
 - Write one failing test at a seam, run only that test, and see it fail for the expected reason.
 - Write the least code that passes it, run it, then take the next behavior.
 - Follow [testing.md](references/testing.md) for what makes a test worth keeping.
-- Views: no layout unit tests. Add `#Preview`s for each state the spec names (default, empty, loading, error) and each variant AGENTS.md Capabilities require (dark mode, largest Dynamic Type, iPad, right-to-left).
+- Views: follow `.agents/skills/stop-slop/references/ui-visual.md` and `ui-copy.md` from the first draft. No layout unit tests. Add `#Preview`s for each state the spec names (default, empty, loading, error) and each variant AGENTS.md Capabilities require (dark mode, largest Dynamic Type, iPad, right-to-left).
 - Compile often with the xcode-build skill. Fix warnings you introduce.
 
 ## 4. Verify
@@ -42,6 +42,7 @@ Diff since you started (`git diff`, plus untracked files). Report in a few lines
 - Behavior nobody asked for
 - Requirements that look implemented but wrong
 - Breaks of AGENTS.md, docs/agents/, or `.agents/rules/` conventions
+- Code slop from [code-slop.md](references/code-slop.md): comments that restate code, defensive checks with no threat, speculative abstractions, leftovers
 
 Fix what's in scope. When your tool supports subagents, run this review in a fresh one with only the diff and the spec.
 
@@ -49,4 +50,4 @@ Fix what's in scope. When your tool supports subagents, run this review in a fre
 
 - Tick the slice's criteria in the spec and note decisions made along the way.
 - New reusable component or token: add it to `docs/agents/ui.md`. New pattern: `docs/agents/architecture.md`.
-- Leave changes uncommitted unless the user asked for commits. Name the next unblocked slice.
+- Leave changes uncommitted unless the user asked for commits. Commit messages and PR descriptions get the writing pass (`.agents/skills/stop-slop/SKILL.md`, embedded mode). Name the next unblocked slice.

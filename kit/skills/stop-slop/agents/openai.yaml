@@ -1,0 +1,5 @@
+interface:
+  display_name: "Stop Slop"
+  short_description: "Make text and UI read as made by people"
+policy:
+  allow_implicit_invocation: false

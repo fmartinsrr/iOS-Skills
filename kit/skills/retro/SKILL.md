@@ -22,6 +22,6 @@ Improve the **environment**, not the code. Default to the current session unless
 
 ## Report
 
-List candidates by impact, each with the exact change (file and line). Apply only the ones the user approves.
+List candidates by impact, each with the exact change (file and line). Apply only the ones the user approves. Text added to docs or rules gets the writing pass (`.agents/skills/stop-slop/SKILL.md`, embedded mode).
 
 If a change would help every Apple repo, not just this one, mark it **kit**: it belongs in apple-kit, not here.

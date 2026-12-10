@@ -23,6 +23,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 | A bug, crash, or slowness | `/diagnose` |
 | A project health review | `/audit`: read-only audit in `docs/audits/` with rated findings and suggested sessions; pick one, then `/spec docs/audits/<file>.md#S1` → `/implement` |
 | Switching session or agent | `/handoff` |
+| Text or UI reads as generated | `/stop-slop <file, text, view, or screenshot>`: removes AI writing patterns from prose and UI copy and AI design defaults from screens, keeping every fact. `/spec`, `/audit`, `/handoff`, `/setup-repo`, `/retro`, and commit and PR text from `/implement` run its writing pass before saving; `/design-to-screen` and `/implement` build views against its UI references |
 | Agent setup grew messy | `/cleanup`: lists every skill, plugin, MCP server, and hook the repo sees (secrets never printed), then proposes removing or disabling what conflicts with the kit, duplicates it, is obsolete or broken, or doesn't fit. Project and personal changes only; user-level items get a command for you to run. `/setup-repo` runs it too |
 | After a session | `/retro` |
 

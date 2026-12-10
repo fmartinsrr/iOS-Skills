@@ -67,6 +67,8 @@ Seams, what each test proves, similar tests in the codebase.
 ## Notes
 ```
 
+Before saving, run the writing pass on the text: `.agents/skills/stop-slop/SKILL.md`, embedded mode.
+
 ## 5. Hand over
 
 Print the path and the first slice: `/implement docs/specs/<slug>.md#1`. Set `Status: ready` once the user approves the spec.

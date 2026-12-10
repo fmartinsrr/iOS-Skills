@@ -41,7 +41,7 @@ Run the build and one fast test, following `.agents/skills/xcode-build/SKILL.md`
 
 ## 5. Draft, confirm, write
 
-Show the drafts (diffs for files that exist), the skill-group change (`--with` / `--without`), and the cleanup table, then wait for one approval. The user can approve all of it or name what to leave out.
+Run the writing pass on the drafts first (`.agents/skills/stop-slop/SKILL.md`, embedded mode). Show the drafts (diffs for files that exist), the skill-group change (`--with` / `--without`), and the cleanup table, then wait for one approval. The user can approve all of it or name what to leave out.
 
 - CLAUDE.md has content and AGENTS.md doesn't exist: move the content into AGENTS.md; CLAUDE.md becomes the pointer.
 - Keep facts an agent can't get with one quick lookup: unwritten conventions, reasons, gotchas. Leave out generic advice, per-file listings, and anything the project files already state.
@@ -63,6 +63,7 @@ Show the drafts (diffs for files that exist), the skill-group change (`--with` /
 - Bug, crash, or slowness → `/diagnose` (`.agents/skills/diagnose/SKILL.md`)
 - Project health review → `/audit`; reports go in `docs/audits/`
 - Agent setup check (conflicting or unneeded skills, MCP servers, hooks) → `/cleanup`
+- Text or UI that reads as generated → `/stop-slop`
 - Specs live in `docs/specs/`.
 
 ## Commands

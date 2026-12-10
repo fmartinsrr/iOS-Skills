@@ -47,7 +47,7 @@ Give each a status: Confirmed, Potential risk, or Improvement.
 
 ## 6. Write the report
 
-Write `docs/audits/<yyyy-mm-dd>-<scope>.md` from the template in report.md.
+Write `docs/audits/<yyyy-mm-dd>-<scope>.md` from the template in report.md. Before saving, run the writing pass on the text: `.agents/skills/stop-slop/SKILL.md`, embedded mode.
 
 ## 7. Hand over
 
