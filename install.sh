@@ -330,7 +330,7 @@ cmd_install() {
     fi
 
     if [ -n "$git_dir" ]; then
-      local lines="/.claude/settings.local.json"$'\n'"/$LOCAL_REL"
+      local lines="/.claude/settings.local.json"$'\n'"/$LOCAL_REL"$'\n'"/.agents/backup/"
       if [ "$mode" = private ]; then
         for p in $new_paths; do lines="$lines"$'\n'"/$p"; done
         lines="$lines"$'\n'"/$MANIFEST_REL"
@@ -344,11 +344,11 @@ cmd_install() {
     fi
 
     jq -n --arg kit "$(kit_version)" --arg xcode "$XCODE_BUILD" --arg mode "$mode" --arg settings "$sfile" \
-      --arg with "$with" --arg without "$without" --arg paths "$new_paths" --arg groups "$SEL" \
+      --arg with "$with" --arg without "$without" --arg paths "$new_paths" --arg groups "$SEL" --arg skipped "$skipped" \
       --argjson owned "$owned" --argjson mcp "$mcp" '
       def list: split("[ \n]"; null) | map(select(. != ""));
       {kit: $kit, xcode: $xcode, mode: $mode, groups: ($groups | list), with: ($with | list), without: ($without | list),
-       paths: ($paths | list), settings: $settings, owned: $owned, mcp: $mcp}' >"$manifest"
+       paths: ($paths | list), skipped: ($skipped | list), settings: $settings, owned: $owned, mcp: $mcp}' >"$manifest"
     rm -f "$REPO/$LEGACY_MANIFEST"
     jq -n --arg root "$ROOT" '{kitPath: $root, install: ($root + "/install.sh")}' >"$REPO/$LOCAL_REL"
   fi
@@ -360,7 +360,7 @@ cmd_install() {
   echo "kit: $(kit_items | xargs)"
   echo "layout: .agents/ (any agent), symlinked into .claude/"
   echo "settings: permissions → $sfile$mcp_note; outputStyle $STYLE → .claude/settings.local.json"
-  if [ -n "$skipped" ]; then echo "skipped (exists, not managed by apple-kit):$skipped"; fi
+  if [ -n "$skipped" ]; then echo "skipped (exists, not managed by apple-kit):$skipped. Run /cleanup to resolve."; fi
   if [ -n "$removed" ]; then echo "removed:$removed"; fi
   if [ "$mode" = private ]; then
     echo "next: run /setup-repo in your agent. Nothing here shows up in git."

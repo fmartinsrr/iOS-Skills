@@ -1,6 +1,6 @@
 ---
 name: setup-repo
-description: First-session setup. Writes AGENTS.md, a CLAUDE.md pointer, and docs/agents/ for this Apple-platform repo.
+description: First-session setup. Confirms capabilities, cleans up conflicting agent setup, and writes AGENTS.md, a CLAUDE.md pointer, and docs/agents/.
 disable-model-invocation: true
 ---
 
@@ -12,6 +12,7 @@ Run once per repo; re-run to refresh. It produces:
 - `CLAUDE.md`: exactly `@AGENTS.md`, plus Claude-only lines if any are truly needed.
 - `docs/agents/architecture.md`, `ui.md`, `testing.md`: read on demand through pointers in AGENTS.md. Write only the ones this repo has something to say about. At most 80 lines each.
 - The Xcode skill groups that match the app's confirmed capabilities.
+- A cleaner agent setup: skills, plugins, MCP servers, and hooks that conflict with the kit or don't fit the project get removed or disabled.
 
 ## 1. Inspect (read-only; skim, don't read every file)
 
@@ -30,13 +31,17 @@ Follow [capabilities.md](references/capabilities.md): gather the evidence, then 
 
 From the answers, work out the Xcode skill groups to add or drop. Compare with `groups` in `.agents/apple-kit.json`.
 
-## 3. Verify
+## 3. Existing agent setup
+
+Follow steps 1–3 of `.agents/skills/cleanup/SKILL.md` (inventory, needs, classify), using the capabilities from step 2. Its proposals join the approval in step 5.
+
+## 4. Verify
 
 Run the build and one fast test, following `.agents/skills/xcode-build/SKILL.md`. Record only commands that worked.
 
-## 4. Draft, confirm, write
+## 5. Draft, confirm, write
 
-Show the drafts (diffs for files that exist) and the skill-group change (`--with` / `--without`), then wait for one approval before writing.
+Show the drafts (diffs for files that exist), the skill-group change (`--with` / `--without`), and the cleanup table, then wait for one approval. The user can approve all of it or name what to leave out.
 
 - CLAUDE.md has content and AGENTS.md doesn't exist: move the content into AGENTS.md; CLAUDE.md becomes the pointer.
 - Keep facts an agent can't get with one quick lookup: unwritten conventions, reasons, gotchas. Leave out generic advice, per-file listings, and anything the project files already state.
@@ -57,6 +62,7 @@ Show the drafts (diffs for files that exist) and the skill-group change (`--with
 - Well-known feature (search, onboarding, settings…) → `/spec`, then `/implement`
 - Bug, crash, or slowness → `/diagnose` (`.agents/skills/diagnose/SKILL.md`)
 - Project health review → `/audit`; reports go in `docs/audits/`
+- Agent setup check (conflicting or unneeded skills, MCP servers, hooks) → `/cleanup`
 - Specs live in `docs/specs/`.
 
 ## Commands
@@ -91,12 +97,12 @@ Show the drafts (diffs for files that exist) and the skill-group change (`--with
 - Seams: where tests attach (view models, services, reducers) and how dependencies are faked.
 - Fixtures and sample data; how to run one test.
 
-## 5. Skills
+## 6. Apply skills and cleanup
 
-Run the approved change with the installer path from `.agents/apple-kit.local.json`: `"<install>" . --with <groups> --without <groups>`. It's remembered for later updates. No local file (the kit isn't installed on this machine): print the command for the user instead.
+Apply the approved cleanup rows (step 5 of the cleanup skill). Then run the approved group change with the installer path from `.agents/apple-kit.local.json`: `"<install>" . --with <groups> --without <groups>`. It's remembered for later updates. No local file (the kit isn't installed on this machine): print the command for the user instead.
 
 Claude Code picks up new skills right away; other agents may need a restart.
 
-## 6. Finish
+## 7. Finish
 
-List the files written and the skill groups changed. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them.
+List the files written, the skill groups changed, and what was removed or disabled. Re-run `/cleanup` whenever new tools or plugins are added. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them.

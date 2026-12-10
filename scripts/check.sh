@@ -76,7 +76,7 @@ expect_link() { [ -L "$R/$1" ] && [ -e "$R/$1" ] || err "not a working symlink: 
 
 # team mode
 run "$R"
-for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro audit; do
+for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro audit cleanup; do
   expect ".agents/skills/$s/SKILL.md"
   expect_link ".claude/skills/$s"
 done
@@ -149,5 +149,25 @@ expect .agents/apple-kit.json
 expect_not .claude/apple-kit.json
 run --uninstall "$R"
 [ "$(snapshot)" = "$BEFORE" ] || err "uninstall after migration didn't restore the repo"
+
+# cleanup inventory: flags clashes and broken servers, never prints secrets
+I="$T/Inv"
+mkdir -p "$I/.agents/skills/spec" "$I/.claude"
+printf -- '---\nname: spec\ndescription: a different spec skill\n---\n' >"$I/.agents/skills/spec/SKILL.md"
+jq -n '{mcpServers: {db: {command: "postgres-mcp --password pw_SECRET_1", env: {TOKEN: "tok_SECRET_2"}},
+  web: {type: "http", url: "https://api.example.com/mcp?key=SECRET_3"}}}' >"$I/.mcp.json"
+jq -n '{hooks: {PreToolUse: [{matcher: "Bash", hooks: [{type: "command", command: "/opt/x/xcodebuild-guard.sh --token SECRET_4"}]}]}}' \
+  >"$I/.claude/settings.json"
+git -C "$I" init -q
+"$ROOT/install.sh" "$I" >"$T/out" 2>&1 || err "install into inventory repo failed"
+grep -q 'Run /cleanup' "$T/out" || err "skip message doesn't point to /cleanup"
+INV="$(bash "$I/.agents/skills/cleanup/scripts/inventory.sh" "$I" 2>&1)"
+if echo "$INV" | grep -q SECRET; then err "inventory printed a secret"; fi
+echo "$INV" | grep -qE '[[:space:]]spec[[:space:]].*SAME NAME AS KIT SKILL' || err "inventory missed the spec name clash"
+echo "$INV" | grep -q 'blocked by an existing skill of the same name: spec' || err "skipped kit skill not reported"
+echo "$INV" | grep -qE 'db .*postgres-mcp +MISSING' || err "missing MCP command not flagged"
+echo "$INV" | grep -q 'https://api.example.com$' || err "http MCP server should show its host only"
+echo "$INV" | grep -qE 'PreToolUse\[Bash\] +xcodebuild-guard.sh' || err "project hook not listed"
+grep -q '^/.agents/backup/$' "$I/.git/info/exclude" || err ".agents/backup not excluded"
 
 if [ "$FAIL" = 0 ]; then echo "OK"; else exit 1; fi

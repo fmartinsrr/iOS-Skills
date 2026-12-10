@@ -23,6 +23,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 | A bug, crash, or slowness | `/diagnose` |
 | A project health review | `/audit`: read-only audit in `docs/audits/` with rated findings and suggested sessions; pick one, then `/spec docs/audits/<file>.md#S1` → `/implement` |
 | Switching session or agent | `/handoff` |
+| Agent setup grew messy | `/cleanup`: lists every skill, plugin, MCP server, and hook the repo sees (secrets never printed), then proposes removing or disabling what conflicts with the kit, duplicates it, is obsolete or broken, or doesn't fit. Project and personal changes only; user-level items get a command for you to run. `/setup-repo` runs it too |
 | After a session | `/retro` |
 
 The confirmed capabilities live in AGENTS.md, so `/spec` pre-decides its native checklist and `/implement` and `/design-to-screen` know which preview variants matter. Specs live in `docs/specs/<feature>.md`, split into slices. `/implement docs/specs/x.md#2` builds one slice test-first and reviews it against the spec. All of these are user-invoked, so they cost no context until you run them. AGENTS.md's "Start here" block points to their files, so any agent can follow a flow.
