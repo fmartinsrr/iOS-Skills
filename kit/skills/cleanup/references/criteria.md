@@ -4,7 +4,7 @@
 
 ### Conflict: changes what the kit or the project does
 - Same name as a kit skill. The inventory flags it. A user-level skill beats a project skill with the same name, so the kit's version never runs.
-- Same job as a kit skill under another name, with different rules, so the agent may pick either: spec writing (`to-spec`), test-first loops (`tdd`), debugging (`diagnosing-bugs`, `engineering:debug`), code review against a spec, project audits, AGENTS.md or CLAUDE.md generators, anti-slop writing (`stop-slop`, `humanizer`, `unslop`, `slopbeth`).
+- Same job as a kit skill under another name, with different rules, so the agent may pick either: spec writing (`to-spec`), test-first loops (`tdd`), debugging (`diagnosing-bugs`, `engineering:debug`), code review against a spec, project audits, AGENTS.md or CLAUDE.md generators, anti-slop writing (`stop-slop`, `humanizer`, `unslop`, `slopbeth`), code explainers and tutors (`teach`, `wait-what`, other explain skills).
 - Instructions that contradict AGENTS.md, `.agents/rules/`, or `docs/agents/`: "use XCTest for new tests", "always ObservableObject", "commit after every change".
 - Hooks that block or rewrite what the kit relies on. Example: Xcode's `xcodebuild-guard` denies `xcodebuild`, which is fine only when the `xcode-mcp` group is on. Also formatters that fight the project's formatter.
 - Instruction files that all load and disagree: a CLAUDE.md with its own content next to AGENTS.md, nested AGENTS.md files, `.cursorrules`.

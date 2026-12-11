@@ -21,6 +21,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 | An idea | `/grill` → `/spec` → `/implement` |
 | A well-known feature | `/spec` → `/implement` |
 | A bug, crash, or slowness | `/diagnose` |
+| How something works or flows | `/explain <question>`: one diagram (data flow, screen flow, launch, view tree, or feature map) plus a `file:line` walk-through; `simpler`, `deeper <node>`, and `save` follow up. `/explain app` maps launch, screens, features, and data into `docs/agents/app-map.md` |
 | A project health review | `/audit`: read-only audit in `docs/audits/` with rated findings and suggested sessions; pick one, then `/spec docs/audits/<file>.md#S1` → `/implement` |
 | Switching session or agent | `/handoff` |
 | Text or UI reads as generated | `/stop-slop <file, text, view, or screenshot>`: removes AI writing patterns from prose and UI copy and AI design defaults from screens, keeping every fact. `/spec`, `/audit`, `/handoff`, `/setup-repo`, `/retro`, and commit and PR text from `/implement` run its writing pass before saving; `/design-to-screen` and `/implement` build views against its UI references |

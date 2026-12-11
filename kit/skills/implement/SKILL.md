@@ -13,7 +13,7 @@ metadata:
 
 - Spec path, optionally with `#N` for a slice: read the spec and state the slice title. Without a slice, take the first one whose blockers are done.
 - No spec: restate the task in 2–3 lines and confirm it.
-- Read the AGENTS.md pointers for the area: architecture, ui, testing.
+- Read the AGENTS.md pointers for the area: architecture, ui, testing, app map, glossary.
 - Big slices: one per session. The spec carries the context into the next session.
 
 ## 2. Seams

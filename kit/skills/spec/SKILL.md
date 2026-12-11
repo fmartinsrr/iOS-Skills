@@ -15,7 +15,7 @@ Write `docs/specs/<feature-slug>.md` from what is already known. Synthesize; int
 
 - Use the conversation: a `/grill` session, a description, a sketch, a ticket the user pasted.
 - Audit session (`docs/audits/<file>.md#S<n>`): start from that session and its findings: recommendation, risks, acceptance criteria, suggested tests. Keep the finding IDs in Notes, and treat the findings' Potential risks as constraints.
-- Read the AGENTS.md pointers for the area (architecture, ui, testing) and similar existing features. Use the project's names for things.
+- Read the AGENTS.md pointers for the area (architecture, ui, testing, app map) and similar existing features. Use the project's names for things and the terms in `docs/agents/glossary.md`.
 - Well-known feature (search, onboarding, settings, login, paywall, pull to refresh): start from Apple's platform conventions and the app's existing patterns; ask only about deviations.
 - Open decisions left: ask them in one round. Number each question, give your recommended answer, word it so "yes" accepts. Look up facts yourself.
 

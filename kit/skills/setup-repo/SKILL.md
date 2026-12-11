@@ -64,6 +64,7 @@ Run the writing pass on the drafts first (`.agents/skills/stop-slop/SKILL.md`, e
 - Project health review → `/audit`; reports go in `docs/audits/`
 - Agent setup check (conflicting or unneeded skills, MCP servers, hooks) → `/cleanup`
 - Text or UI that reads as generated → `/stop-slop`
+- How something works or flows (data, screens, launch) → `/explain` (`.agents/skills/explain/SKILL.md`)
 - Specs live in `docs/specs/`.
 
 ## Commands
@@ -77,6 +78,8 @@ Run the writing pass on the drafts first (`.agents/skills/stop-slop/SKILL.md`, e
 - Before building UI: `docs/agents/ui.md`
 - Before writing tests: `docs/agents/testing.md`
 - Before editing Swift: `.agents/rules/swift.md`
+- App cycle (launch, screens, features, data): `docs/agents/app-map.md`
+- Project terms: `docs/agents/glossary.md`
 
 ## Gotchas
 - <non-obvious traps: generated code, required env, adding files to the project, secrets>
@@ -106,4 +109,4 @@ Claude Code picks up new skills right away; other agents may need a restart.
 
 ## 7. Finish
 
-List the files written, the skill groups changed, and what was removed or disabled. Re-run `/cleanup` whenever new tools or plugins are added. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them.
+List the files written, the skill groups changed, and what was removed or disabled. Re-run `/cleanup` whenever new tools or plugins are added. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them. Offer `/explain app` to create `docs/agents/app-map.md` if it doesn't exist. Leave the app-map and glossary pointers out of AGENTS.md until those files exist.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Explain"
+  short_description: "Explain how part of the app works, with a diagram"
+policy:
+  allow_implicit_invocation: false

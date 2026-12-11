@@ -94,7 +94,7 @@ expect_link() { [ -L "$R/$1" ] && [ -e "$R/$1" ] || err "not a working symlink: 
 
 # team mode
 run "$R"
-for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro audit cleanup stop-slop; do
+for s in xcode-build setup-repo spec implement design-to-screen diagnose handoff retro audit cleanup stop-slop explain; do
   expect ".agents/skills/$s/SKILL.md"
   expect_link ".claude/skills/$s"
 done

@@ -134,6 +134,18 @@
           "to": [
             ".agents/skills/writing-for-agents/SKILL-MECHANICS.md"
           ]
+        },
+        {
+          "from": "skills/productivity/wait-what/SKILL.md",
+          "to": [
+            "kit/skills/explain/SKILL.md"
+          ]
+        },
+        {
+          "from": "skills/productivity/teach/SKILL.md",
+          "to": [
+            "kit/skills/explain/SKILL.md"
+          ]
         }
       ]
     },

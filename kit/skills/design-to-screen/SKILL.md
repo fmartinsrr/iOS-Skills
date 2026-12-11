@@ -12,7 +12,7 @@ metadata:
 ## 1. Read the design
 
 - Image: open it. Figma link: use Figma MCP tools if connected; otherwise ask for an exported image.
-- Read `docs/agents/ui.md` (tokens, components, screen pattern) and one similar existing screen.
+- Read `docs/agents/ui.md` (tokens, components, screen pattern), `docs/agents/app-map.md` if it exists (where the screen sits in the flow), and one similar existing screen.
 
 ## 2. Map it, then confirm
 
