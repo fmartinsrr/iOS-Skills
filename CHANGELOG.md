@@ -8,6 +8,7 @@ Pre-1.0 versioning: the minor version goes up for new or changed skills and beha
 - `scripts/upstream.sh` checks sources, pins reviewed versions, and fetches candidate repos to compare.
 - The installer reports the kit version from git tags.
 - `/grill` is now `/forge`.
+- `/setup-repo` reconciles its drafts with existing docs: it carries over still-true knowledge, lists outdated or conflicting docs with evidence, and changes, archives (`docs/outdated/`), or merges them only with approval. Three modes set how far it relies on existing docs: extensive (default; drafts from the code with docs closed), balanced (docs as a map, every fact checked), and quick (docs as the source, code checked where they look doubtful).
 - `/explain`: answers how part of the app works with one diagram (data flow, screen flow, launch sequence, view tree, or feature map) and a `file:line` walk-through, marking unverified hops. Follow-ups `simpler`, `deeper`, and `save`. `/explain app` builds `docs/agents/app-map.md`, and defined terms go to `docs/agents/glossary.md`; other skills read both.
 
 ## 0.6.0
