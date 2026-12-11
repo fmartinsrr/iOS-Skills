@@ -58,7 +58,7 @@ Run the writing pass on the drafts first (`.agents/skills/stop-slop/SKILL.md`, e
 
 ## Start here
 - Design sketch or screenshot → `/design-to-screen` (`.agents/skills/design-to-screen/SKILL.md`)
-- New idea → `/grill`, then `/spec`, then `/implement`
+- New idea → `/forge`, then `/spec`, then `/implement`
 - Well-known feature (search, onboarding, settings…) → `/spec`, then `/implement`
 - Bug, crash, or slowness → `/diagnose` (`.agents/skills/diagnose/SKILL.md`)
 - Project health review → `/audit`; reports go in `docs/audits/`

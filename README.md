@@ -18,7 +18,7 @@ Then open your agent in the app repo and run `/setup-repo`. In Claude Code, acce
 |---|---|
 | First session in a repo | `/setup-repo`: confirms capabilities with you (devices, accessibility, languages…), installs matching Xcode skill groups, writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), `docs/agents/{architecture,ui,testing}.md` |
 | A design sketch or screenshot | `/design-to-screen` |
-| An idea | `/grill` → `/spec` → `/implement` |
+| An idea | `/forge` → `/spec` → `/implement` |
 | A well-known feature | `/spec` → `/implement` |
 | A bug, crash, or slowness | `/diagnose` |
 | How something works or flows | `/explain <question>`: one diagram (data flow, screen flow, launch, view tree, or feature map) plus a `file:line` walk-through; `simpler`, `deeper <node>`, and `save` follow up. `/explain app` maps launch, screens, features, and data into `docs/agents/app-map.md` |

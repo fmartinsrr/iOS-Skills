@@ -69,11 +69,11 @@ echo "== smoke test"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 R="$T/App"
-mkdir -p "$R/App.xcodeproj" "$R/App" "$R/.claude/skills/mine" "$R/.agents/skills/grill"
+mkdir -p "$R/App.xcodeproj" "$R/App" "$R/.claude/skills/mine" "$R/.agents/skills/forge"
 printf 'SDKROOT = iphoneos;\nTARGETED_DEVICE_FAMILY = "1,2";\n' >"$R/App.xcodeproj/project.pbxproj"
 printf 'import SwiftUI\n' >"$R/App/App.swift"
 printf -- '---\nname: mine\ndescription: user skill\n---\n' >"$R/.claude/skills/mine/SKILL.md"
-printf -- '---\nname: grill\ndescription: the team already has a grill skill\n---\n' >"$R/.agents/skills/grill/SKILL.md"
+printf -- '---\nname: forge\ndescription: the team already has a forge skill\n---\n' >"$R/.agents/skills/forge/SKILL.md"
 jq -n '{permissions: {allow: ["Bash(git status)", "Bash(swift build *)"]}}' >"$R/.claude/settings.json"
 git -C "$R" init -q
 git -C "$R" add -A
@@ -101,9 +101,9 @@ done
 expect .agents/rules/swift.md
 expect_link .claude/rules/swift.md
 expect .agents/apple-kit.json
-grep -q 'team already has' "$R/.agents/skills/grill/SKILL.md" || err "user's own .agents/skills/grill was overwritten"
-expect_not .claude/skills/grill
-grep -q 'skipped.*grill' "$T/out" || err "skipped grill not reported"
+grep -q 'team already has' "$R/.agents/skills/forge/SKILL.md" || err "user's own .agents/skills/forge was overwritten"
+expect_not .claude/skills/forge
+grep -q 'skipped.*forge' "$T/out" || err "skipped forge not reported"
 expect .claude/skills/mine/SKILL.md
 if [ "$HAS_XCODE" = 1 ]; then
   for p in modernize-tests swiftui-specialist app-resizability; do expect ".agents/skills/$p"; expect_link ".claude/skills/$p"; done

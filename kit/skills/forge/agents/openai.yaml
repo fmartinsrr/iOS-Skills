@@ -1,0 +1,5 @@
+interface:
+  display_name: "Forge"
+  short_description: "Sharpen an idea into decisions"
+policy:
+  allow_implicit_invocation: false

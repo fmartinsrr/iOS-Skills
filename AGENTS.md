@@ -13,7 +13,7 @@ Installs a lean, agent-agnostic setup into Apple-platform app repos (iOS, iPadOS
 - `CHANGELOG.md`: one entry per version; tags are `vX.Y.Z`.
 
 ## App-repo flow the kit sets up
-`/setup-repo` (first session) writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), and `docs/agents/`. Then: sketch → `/design-to-screen`; idea → `/grill` → `/spec` → `/implement`; known feature → `/spec` → `/implement`; bug → `/diagnose`; how something works → `/explain` (`/explain app` builds the app map); project review → `/audit` → `/spec <audit>#S<n>`; messy agent setup → `/cleanup` (also part of `/setup-repo`); generated-sounding text or UI → `/stop-slop` (its writing pass also runs inside the other skills). Plus `/handoff`, `/retro`.
+`/setup-repo` (first session) writes AGENTS.md, CLAUDE.md (`@AGENTS.md`), and `docs/agents/`. Then: sketch → `/design-to-screen`; idea → `/forge` → `/spec` → `/implement`; known feature → `/spec` → `/implement`; bug → `/diagnose`; how something works → `/explain` (`/explain app` builds the app map); project review → `/audit` → `/spec <audit>#S<n>`; messy agent setup → `/cleanup` (also part of `/setup-repo`); generated-sounding text or UI → `/stop-slop` (its writing pass also runs inside the other skills). Plus `/handoff`, `/retro`.
 
 ## Principles
 - AGENTS.md holds the instructions; CLAUDE.md only imports it. Nothing agent-specific unless that agent needs it (Claude settings, output style).

@@ -7,6 +7,7 @@ Pre-1.0 versioning: the minor version goes up for new or changed skills and beha
 - `/update-kit` replaces `/sync-xcode`. It checks Xcode, the adapted upstream skills, Apple HIG pages, and the Claude Code and Codex versions against `upstream.json`, then proposes ports for approval.
 - `scripts/upstream.sh` checks sources, pins reviewed versions, and fetches candidate repos to compare.
 - The installer reports the kit version from git tags.
+- `/grill` is now `/forge`.
 - `/explain`: answers how part of the app works with one diagram (data flow, screen flow, launch sequence, view tree, or feature map) and a `file:line` walk-through, marking unverified hops. Follow-ups `simpler`, `deeper`, and `save`. `/explain app` builds `docs/agents/app-map.md`, and defined terms go to `docs/agents/glossary.md`; other skills read both.
 
 ## 0.6.0

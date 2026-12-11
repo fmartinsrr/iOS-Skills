@@ -1,13 +1,13 @@
 ---
-name: grill
-description: Interview the user relentlessly to sharpen an idea, plan, or design before writing a spec.
+name: forge
+description: Sharpen an idea, plan, or design into settled decisions by interviewing the user, before writing a spec.
 disable-model-invocation: true
 argument-hint: "<idea or plan>"
 metadata:
   source: "Adapted from mattpocock/skills grilling (MIT, see LICENSE.md)"
 ---
 
-# /grill
+# /forge
 
 Interview the user until you share one understanding. Map it as a **design tree**: every decision branches into the decisions that hang off it.
 
