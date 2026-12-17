@@ -22,6 +22,7 @@ Keep facts an agent can't get with one quick lookup: unwritten conventions, reas
 - Text or UI that reads as generated → `/stop-slop`
 - How something works or flows (data, screens, launch) → `/explain` (`.agents/skills/explain/SKILL.md`)
 - Specs live in `docs/specs/`.
+- These commands run only when typed. When the user agrees to a suggested next step, read and follow `.agents/skills/<name>/SKILL.md` instead of invoking it.
 
 ## Commands
 - Build: `<command>`

@@ -10,6 +10,7 @@ CATALOG="$ROOT/xcode-skills.conf"
 MANIFEST_REL=".agents/apple-kit.json"
 LEGACY_MANIFEST=".claude/apple-kit.json" # v1 location
 LOCAL_REL=".agents/apple-kit.local.json" # per machine, never committed: where this kit lives
+GATE_CMD='bash "$(git rev-parse --show-toplevel)/.agents/skills/implement/scripts/gate.sh" --hook'
 STYLE="Concise" # built into Claude Code; ship kit/output-styles/<name>.md for a custom one
 MARK_BEGIN="# >>> apple-kit (managed by install.sh)"
 MARK_END="# <<< apple-kit"
@@ -29,8 +30,11 @@ detected in the repo, and groups from --with. Choices are remembered on re-run.
 
   --with g1,g2     add Xcode skill groups (see --list). "all" = every skill.
                    "xcode-mcp" also adds Xcode's MCP server to .mcp.json.
+                   "codex-hooks" adds the implement gate to .codex/hooks.json.
   --without g1,g2  drop groups, including detected ones
   --private        keep everything out of git (.git/info/exclude, settings.local.json)
+  --notify         macOS notification when /implement or /design-to-screen finishes
+                   (this machine only; --no-notify turns it off)
   --dry-run        print the plan, change nothing
 EOF
 }
@@ -165,6 +169,14 @@ write_exclude() {
   cat "$TMP/exclude" >"$f"
 }
 
+remove_codex_hook() {
+  [ -f "$REPO/.codex/hooks.json" ] || return 0
+  jq_edit "$REPO/.codex/hooks.json" --arg c "$GATE_CMD" '
+    .hooks.Stop = [.hooks.Stop[]? | .hooks = [.hooks[]? | select(.command != $c)] | select(.hooks != [])]
+    | if .hooks.Stop == [] then del(.hooks.Stop) else . end
+    | if .hooks == {} then del(.hooks) else . end'
+}
+
 is_tracked() { git -C "$REPO" ls-files --error-unmatch "$1" >/dev/null 2>&1; }
 
 kit_version() { git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo dev; }
@@ -253,7 +265,7 @@ cmd_install() {
   with="$(words_minus "$(words_union "$(jq -r '(.with // []) | join(" ")' <<<"$old")" "$WITH")" "$WITHOUT")"
   without="$(words_minus "$(words_union "$(jq -r '(.without // []) | join(" ")' <<<"$old")" "$WITHOUT")" "$WITH")"
   SEL=" $(words_minus "$(words_union "default $detected" "$with")" "$without") "
-  local g known=" all $(catalog_groups | xargs) "
+  local g known=" all codex-hooks $(catalog_groups | xargs) "
   for g in $(words "$WITH $WITHOUT"); do
     case "$known" in *" $g "*) ;; *) warn "unknown group '$g' (see --list)" ;; esac
   done
@@ -307,9 +319,10 @@ cmd_install() {
     fi
   done
 
-  local sfile=".claude/settings.json" owned='{}' mcp mcp_note=""
+  local sfile=".claude/settings.json" owned='{}' mcp mcp_note="" chooks
   if [ "$mode" = private ]; then sfile=".claude/settings.local.json"; fi
   mcp="$(jq -r '.mcp // false' <<<"$old")"
+  chooks="$(jq -r '.codexHooks // false' <<<"$old")"
   if [ "$DRY" = 0 ]; then
     mkdir -p "$REPO/.claude" "$REPO/.agents"
     if [ ! -s "$REPO/$sfile" ]; then echo '{}' >"$REPO/$sfile"; fi
@@ -329,6 +342,22 @@ cmd_install() {
       mcp=false
     fi
 
+    # Codex has no skill-scoped hooks: an opt-in project Stop hook runs the gate after every turn.
+    if has_group codex-hooks; then
+      if [ "$mode" = private ] && is_tracked .codex/hooks.json; then
+        warn ".codex/hooks.json is tracked; skipping codex-hooks in private mode"
+      elif ! jq -e --arg c "$GATE_CMD" '[.hooks.Stop[]?.hooks[]?.command] | index($c)' "$REPO/.codex/hooks.json" >/dev/null 2>&1; then
+        mkdir -p "$REPO/.codex"
+        jq_edit "$REPO/.codex/hooks.json" --arg c "$GATE_CMD" '.hooks.Stop = ((.hooks.Stop // []) + [{hooks: [{type: "command", command: $c, timeout: 120}]}])'
+        chooks=true
+      fi
+    elif [ "$chooks" = true ]; then
+      remove_codex_hook
+      chooks=false
+    fi
+    if [ "$NOTIFY" = on ] && [ -n "$git_dir" ]; then touch "$git_dir/apple-kit-notify"; fi
+    if [ "$NOTIFY" = off ] && [ -n "$git_dir" ]; then rm -f "$git_dir/apple-kit-notify"; fi
+
     if [ -n "$git_dir" ]; then
       local lines="/.claude/settings.local.json"$'\n'"/$LOCAL_REL"$'\n'"/.agents/backup/"
       if [ "$mode" = private ]; then
@@ -339,20 +368,22 @@ cmd_install() {
           if ! is_tracked "$p"; then lines="$lines"$'\n'"/$p"; fi
         done
         if [ "$mcp" = true ]; then lines="$lines"$'\n'"/.mcp.json"; fi
+        if [ "$chooks" = true ]; then lines="$lines"$'\n'"/.codex/hooks.json"; fi
       fi
       write_exclude "$lines"
     fi
 
     jq -n --arg kit "$(kit_version)" --arg xcode "$XCODE_BUILD" --arg mode "$mode" --arg settings "$sfile" \
       --arg with "$with" --arg without "$without" --arg paths "$new_paths" --arg groups "$SEL" --arg skipped "$skipped" \
-      --argjson owned "$owned" --argjson mcp "$mcp" '
+      --argjson owned "$owned" --argjson mcp "$mcp" --argjson chooks "$chooks" '
       def list: split("[ \n]"; null) | map(select(. != ""));
       {kit: $kit, xcode: $xcode, mode: $mode, groups: ($groups | list), with: ($with | list), without: ($without | list),
-       paths: ($paths | list), skipped: ($skipped | list), settings: $settings, owned: $owned, mcp: $mcp}' >"$manifest"
+       paths: ($paths | list), skipped: ($skipped | list), settings: $settings, owned: $owned, mcp: $mcp, codexHooks: $chooks}' >"$manifest"
     rm -f "$REPO/$LEGACY_MANIFEST"
     jq -n --arg root "$ROOT" '{kitPath: $root, install: ($root + "/install.sh")}' >"$REPO/$LOCAL_REL"
   fi
   if [ "$mcp" = true ] || has_group xcode-mcp; then mcp_note=" + Xcode MCP in .mcp.json"; fi
+  if [ "$chooks" = true ] || has_group codex-hooks; then mcp_note="$mcp_note + implement gate in .codex/hooks.json"; fi
 
   echo "apple-kit $(kit_version) → $REPO ($mode$([ "$DRY" = 1 ] && echo ', dry run, nothing changed'))"
   echo "groups: $(words "$SEL")"
@@ -385,9 +416,12 @@ cmd_uninstall() {
   if [ "$(jq -r '.mcp // false' <<<"$m")" = true ] && [ -f "$REPO/.mcp.json" ]; then
     jq_edit "$REPO/.mcp.json" 'del(.mcpServers.xcode) | if .mcpServers == {} then del(.mcpServers) else . end'
   fi
+  if [ "$(jq -r '.codexHooks // false' <<<"$m")" = true ]; then remove_codex_hook; fi
+  d="$(git -C "$REPO" rev-parse --absolute-git-dir 2>/dev/null)" || d=""
+  if [ -n "$d" ]; then rm -f "$d/apple-kit-notify" "$d/apple-kit-gate"; fi
   write_exclude ""
   rm -f "$manifest" "$REPO/$LOCAL_REL"
-  for d in .agents/skills .agents/rules .agents .claude/skills .claude/rules .claude/output-styles .claude; do
+  for d in .agents/skills .agents/rules .agents .claude/skills .claude/rules .claude/output-styles .claude .codex; do
     rmdir "$REPO/$d" 2>/dev/null || true
   done
   echo "apple-kit removed from $REPO (AGENTS.md, CLAUDE.md, docs/ left as is)"
@@ -395,7 +429,7 @@ cmd_uninstall() {
 
 # ---------- main ----------
 
-CMD=install DRY=0 PRIVATE=0 WITH="" WITHOUT="" TARGET=""
+CMD=install DRY=0 PRIVATE=0 WITH="" WITHOUT="" TARGET="" NOTIFY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help) usage; exit 0 ;;
@@ -404,6 +438,8 @@ while [ $# -gt 0 ]; do
     --with) WITH="$WITH ${2:?--with needs groups}"; shift ;;
     --without) WITHOUT="$WITHOUT ${2:?--without needs groups}"; shift ;;
     --private) PRIVATE=1 ;;
+    --notify) NOTIFY=on ;;
+    --no-notify) NOTIFY=off ;;
     --dry-run) DRY=1 ;;
     -*) die "unknown option: $1" ;;
     *) [ -z "$TARGET" ] || die "one repo at a time"; TARGET="$1" ;;

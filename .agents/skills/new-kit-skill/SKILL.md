@@ -22,5 +22,5 @@ Write it following `.agents/skills/writing-for-agents/SKILL.md`.
    - Agent-neutral wording: refer to files by path, "subagent when your tool has one", no Claude-only tools.
    - Verify every command against the installed Xcode before writing it down.
    - Adapted from another repo: keep its license as `LICENSE.md` in the folder, add `metadata.source`, list it in `CREDITS.md`, and add the repo, pinned commit, and file `map` to `upstream.json`.
-4. New flow entry point: add it to the "Start here" block in `kit/skills/setup-repo/references/templates.md`.
+4. New flow entry point: add it to the "Start here" block in `kit/skills/setup-repo/references/templates.md`. Hand-overs to another kit skill: offer the next step, and on yes read and follow `.agents/skills/<next>/SKILL.md`. User-invoked skills can't be called as tools.
 5. Run `scripts/check.sh` and fix anything it reports. Update README.md if users see it, and add a `CHANGELOG.md` line.

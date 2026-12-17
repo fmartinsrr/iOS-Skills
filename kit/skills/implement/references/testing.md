@@ -1,5 +1,12 @@
 # Tests worth keeping
 
+## Before adding a test
+- One test per behavior. Map each acceptance criterion to a test; extra tests need a reason.
+- Search first: `grep -rn` for the type or behavior in the test targets. If a test already covers the behavior, extend it.
+- A new input or edge case for the same behavior is a new argument in an existing `@Test(arguments:)`, not a new function.
+- Skip tests for things the compiler or framework guarantees: memberwise initializers, trivial getters, `Codable` round trips with no custom logic, SwiftUI layout.
+- The gate flags tests that differ only in values; fold them into one parameterized test.
+
 ## A good test
 - Goes through the public interface and checks behavior a caller cares about.
 - Reads like a spec line: `@Test func checkoutConfirmsWithValidCart()`.

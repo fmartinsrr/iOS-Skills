@@ -3,6 +3,12 @@ name: implement
 description: Implement a spec slice or a described change. Tests first at agreed seams, then build, verify, and review against the spec.
 disable-model-invocation: true
 argument-hint: "<docs/specs/x.md#N> or a description"
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash "$CLAUDE_PROJECT_DIR/.agents/skills/implement/scripts/gate.sh" --hook'
+          timeout: 120
 metadata:
   source: "Adapted from mattpocock/skills implement, tdd, and code-review (MIT, see LICENSE.md)"
 ---
@@ -50,4 +56,5 @@ Fix what's in scope. When your tool supports subagents, run this review in a fre
 
 - Tick the slice's criteria in the spec and note decisions made along the way.
 - New reusable component or token: add it to `docs/agents/ui.md`. New pattern: `docs/agents/architecture.md`.
-- Leave changes uncommitted unless the user asked for commits. Commit messages and PR descriptions get the writing pass (`.agents/skills/stop-slop/SKILL.md`, embedded mode). Name the next unblocked slice.
+- Gate: in Claude, `scripts/gate.sh` runs on its own when the turn ends and sends you back if it finds problems. In other agents, run `bash .agents/skills/implement/scripts/gate.sh` yourself and fix what it reports.
+- Leave changes uncommitted unless the user asked for commits. Commit messages and PR descriptions get the writing pass (`.agents/skills/stop-slop/SKILL.md`, embedded mode). Name the next unblocked slice and how to start it: in a fresh session, `/implement <spec>#<n>`; or here, if the user says so, by following this skill again for that slice.

@@ -71,4 +71,4 @@ Before saving, run the writing pass on the text: `.agents/skills/stop-slop/SKILL
 
 ## 5. Hand over
 
-Print the path and the first slice: `/implement docs/specs/<slug>.md#1`. Set `Status: ready` once the user approves the spec.
+Print the path and set `Status: ready` once the user approves the spec. Then offer the first slice. Slices go best in a fresh session, where the user types `/implement docs/specs/<slug>.md#1`. If they'd rather continue here, read `.agents/skills/implement/SKILL.md` and follow it for that slice.

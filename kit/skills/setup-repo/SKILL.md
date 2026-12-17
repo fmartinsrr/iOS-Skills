@@ -87,4 +87,4 @@ Ask in one numbered round, each question with a recommended answer worded so "ye
 
 ## 9. Finish
 
-List the mode used, the files written, moved, or removed, the skill groups changed, and what was removed or disabled. In quick mode, also list the carried-over facts that weren't checked, and suggest `/setup-repo balanced` if many were. Re-run `/cleanup` whenever new tools or plugins are added. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them. Offer `/explain app` to create `docs/agents/app-map.md` if it doesn't exist.
+List the mode used, the files written, moved, or removed, the skill groups changed, and what was removed or disabled. In quick mode, also list the carried-over facts that weren't checked, and suggest `/setup-repo balanced` if many were. Re-run `/cleanup` whenever new tools or plugins are added. Docs grow over time: `/implement`, `/design-to-screen`, and `/retro` add to them. Offer to create the app map (`docs/agents/app-map.md`) if it doesn't exist; on yes, read `.agents/skills/explain/SKILL.md` and follow it with `app`.

@@ -3,6 +3,12 @@ name: design-to-screen
 description: Build a screen or view from a design sketch, screenshot, or Figma frame, using the app's components and checked visually against the design.
 disable-model-invocation: true
 argument-hint: "<image path, Figma link, or description>"
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash "$CLAUDE_PROJECT_DIR/.agents/skills/implement/scripts/gate.sh" --hook'
+          timeout: 120
 metadata:
   source: "Variant step adapted from mattpocock/skills prototype (MIT, see LICENSE.md)"
 ---
@@ -51,4 +57,5 @@ Wait for confirmation. If the design is only a direction ("something like this")
 
 - Check VoiceOver labels and order, Dynamic Type at the largest size without clipping, and contrast. Use the accessibility skills if installed.
 - New reusable component or token: add it to `docs/agents/ui.md`.
+- Gate: same as `/implement`. Claude runs it automatically; elsewhere run `bash .agents/skills/implement/scripts/gate.sh` and fix what it reports.
 - Logic beyond presentation (networking, persistence, business rules): test it the way `/implement` does.

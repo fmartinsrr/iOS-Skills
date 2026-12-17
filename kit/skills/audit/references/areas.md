@@ -51,6 +51,9 @@ Audit an area only when it applies to the project and its Capabilities. Search h
   `R="$TMPDIR/audit-$(date +%s).xcresult"`
   `xcodebuild test -scheme S -destination '<sim>' -enableCodeCoverage YES -resultBundlePath "$R" -quiet 2>&1 | tail -20`
   `xcrun xccov view --report --only-targets "$R"`
+- Near-duplicate tests (same body, different values; candidates for one `@Test(arguments:)`):
+  `python3 -I .agents/skills/implement/scripts/dup_tests.py --all .`
+  Weigh the run time they add as well as their count. Slowest tests: per-test durations in `xcrun xcresulttool get test-results tests --path "$R" --compact`.
 - Sources: `docs/agents/testing.md`, implement's `references/testing.md`, modernize-tests.
 
 ## Dependencies

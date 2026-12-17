@@ -51,4 +51,4 @@ Write `docs/audits/<yyyy-mm-dd>-<scope>.md` from the template in report.md. Befo
 
 ## 7. Hand over
 
-In chat: the executive summary, the prioritized list (ID, title, severity, importance), and the sessions. Ask which sessions to develop. Each one becomes a spec with `/spec docs/audits/<file>.md#S<n>`, then `/implement`. Change nothing until the user decides.
+In chat: the executive summary, the prioritized list (ID, title, severity, importance), and the sessions. Ask which sessions to develop. Each one becomes a spec with `/spec docs/audits/<file>.md#S<n>`, then `/implement`. When the user picks one here, read `.agents/skills/spec/SKILL.md` and follow it with that session as input. Change nothing until the user decides.

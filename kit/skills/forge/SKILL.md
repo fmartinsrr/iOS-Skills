@@ -29,4 +29,4 @@ Facts are your job: look them up in the code, the project, Apple's docs (use a s
 
 For app features, the tree usually covers: who uses it and when, entry points, screens and states, data and where it lives, offline and errors, permissions, platforms and size classes, accessibility, what's out of scope.
 
-Done when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed. Confirm the shared understanding, then offer `/spec`.
+Done when the frontier is empty: every branch visited, every fact looked up, nothing silently assumed. Confirm the shared understanding, then offer to write the spec. On yes, read `.agents/skills/spec/SKILL.md` and follow it here, with this conversation as its input. Kit commands can't be invoked as tools; reading the file is how you continue.

@@ -88,6 +88,12 @@ Builds one slice or a described change, tests first.
 
 You get the slice built test-first, compiled, checked on screen for UI work, and reviewed against the spec. The spec's criteria get ticked and the next slice is named. Changes stay uncommitted unless you ask.
 
+When the turn ends, the **gate** checks the changed Swift files: leftover `[DEBUG-` logging, merge-conflict markers, possible hard-coded secrets, your swift-format or SwiftLint findings, and tests that differ only in values (fold them into one `@Test(arguments:)`). It takes about 0.1 seconds and adds nothing to the conversation when everything's clean. Otherwise it sends the agent back with a short list, at most twice. `/design-to-screen` uses the same gate.
+
+- Claude runs it automatically through a hook in the skill. In Codex, the skill runs it as its last step; install with `--with codex-hooks` to have Codex enforce it as a hook (Codex asks you to approve it).
+- To add a compile check, put the command in `.agents/gate.json`: `{"build": "xcodebuild -scheme MyApp -destination 'generic/platform=iOS Simulator' -quiet build"}`.
+- `./install.sh <repo> --notify` sends a macOS notification when an `/implement` or `/design-to-screen` turn finishes, on your machine only.
+
 ### /diagnose
 
 Finds the cause of a bug by reproducing it before forming any theory.

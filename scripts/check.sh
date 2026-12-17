@@ -188,4 +188,35 @@ echo "$INV" | grep -q 'https://api.example.com$' || err "http MCP server should 
 echo "$INV" | grep -qE 'PreToolUse\[Bash\] +xcodebuild-guard.sh' || err "project hook not listed"
 grep -q '^/.agents/backup/$' "$I/.git/info/exclude" || err ".agents/backup not excluded"
 
+# implement gate, duplicate tests, codex-hooks, notify
+GR="$T/Gate"
+mkdir -p "$GR/App" "$GR/AppTests"
+printf 'struct A {}\n' >"$GR/App/A.swift"
+git -C "$GR" init -q
+git -C "$GR" add -A
+git -C "$GR" -c user.name=check -c user.email=check@example.com commit -qm init
+"$ROOT/install.sh" "$GR" --with codex-hooks --notify >"$T/out" 2>&1 || { err "install with codex-hooks failed"; cat "$T/out"; }
+GATE="$GR/.agents/skills/implement/scripts/gate.sh"
+jq -e '.hooks.Stop[0].hooks[0].command | (contains("implement/scripts/gate.sh") and endswith("--hook"))' "$GR/.codex/hooks.json" >/dev/null 2>&1 || err "codex-hooks entry missing"
+[ -f "$GR/.git/apple-kit-notify" ] || err "--notify not recorded"
+(cd "$GR" && bash "$GATE" </dev/null >/dev/null) || err "gate reported issues on an unchanged repo"
+printf 'struct A { func f() { print("[DEBUG-x1]") } }\n' >"$GR/App/A.swift"
+printf 'import Testing\nstruct T {\n  @Test func a() { #expect(f(1) == 2 && true) }\n  @Test func b() { #expect(f(5) == 6 && true) }\n}\n' >"$GR/AppTests/T.swift"
+if out="$(cd "$GR" && bash "$GATE" </dev/null)"; then err "gate passed despite issues"; fi
+echo "$out" | grep -q 'App/A.swift:1: leftover \[DEBUG-\]' || err "gate missed DEBUG logging"
+echo "$out" | grep -q 'a, b: tests differ only in values' || err "gate missed duplicate tests"
+hook="$(cd "$GR" && echo '{"session_id":"c","stop_hook_active":false}' | bash "$GATE" --hook)"
+[ "$(jq -r .decision <<<"$hook")" = block ] || err "gate hook didn't block"
+rm "$GR/AppTests/T.swift"
+printf 'struct A { let x = 1 }\n' >"$GR/App/A.swift"
+[ -z "$(cd "$GR" && echo '{"session_id":"c","stop_hook_active":true}' | bash "$GATE" --hook)" ] || err "gate not silent after the fix"
+"$ROOT/install.sh" "$GR" >/dev/null 2>&1
+[ "$(jq '.hooks.Stop | length' "$GR/.codex/hooks.json")" = 1 ] || err "re-install duplicated the codex hook"
+"$ROOT/install.sh" "$GR" --without codex-hooks >/dev/null 2>&1
+[ ! -f "$GR/.codex/hooks.json" ] || err "--without codex-hooks left .codex/hooks.json"
+"$ROOT/install.sh" --uninstall "$GR" >/dev/null 2>&1
+[ ! -f "$GR/.git/apple-kit-notify" ] && [ ! -f "$GR/.git/apple-kit-gate" ] || err "uninstall left gate or notify state"
+python3 -I -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$ROOT/kit/skills/implement/scripts/dup_tests.py" 2>/dev/null || err "dup_tests.py doesn't compile"
+bash -n "$ROOT/kit/skills/implement/scripts/gate.sh" || err "gate.sh has syntax errors"
+
 if [ "$FAIL" = 0 ]; then echo "OK"; else exit 1; fi
